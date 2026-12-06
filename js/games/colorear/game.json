@@ -1,0 +1,10 @@
+{
+  "id": "colorear",
+  "name": "Colorear",
+  "version": "1.0.0",
+  "bundled": true,
+  "description": "Nueve dibujos para pintar con lápices que suenan, en modo Rellenar o Libre.",
+  "minAge": 2,
+  "maxAge": 6,
+  "skills": ["creativity", "colors", "fine_motor"]
+}

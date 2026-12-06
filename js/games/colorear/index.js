@@ -1,0 +1,526 @@
+// Colorear: nueve siluetas para pintar. Dos modos:
+//   Rellenar  toca una parte del dibujo y se llena del color elegido (suena su nota).
+//   Libre     se pinta con el dedo encima del dibujo.
+// Cada lápiz tiene su nota; mientras se pinta suena una cajita de música suave.
+import { h, svgEl, sizeOf } from '../../core/ui.js';
+import { icon } from '../../core/icons.js';
+import { PENCILS, INK } from '../../core/palette.js';
+import { clamp } from '../../core/util.js';
+import { storage } from '../../core/storage.js';
+import { PICTURES, pictureById } from './pictures.js';
+
+const BOARD = 400; // las coordenadas de los dibujos y de los trazos van en 0..400
+const BRUSH = 22; // grosor del pincel libre, en unidades del dibujo
+const MAX_SAVED = 60;
+const MAX_STROKES = 400;
+
+// Según el nivel se permiten dibujos con más partes y se perdona más al tocar fuera.
+const MAX_REGIONS = { 1: 10, 2: 11, 3: 12, 4: 13, 5: 99 };
+const SNAP_PX = { 1: 46, 2: 32, 3: 18, 4: 8, 5: 0 };
+
+// ---------- Dibujo en marcado SVG (sirve para la pantalla y para la miniatura) ----------
+export function pictureMarkup(pic, fills = {}, { size = BOARD, bg = '#ffffff' } = {}) {
+  const regions = pic.fills
+    .map((f) => {
+      if (f.fixed) return `<path d="${f.d}" fill="${f.fixed}" class="fx"/>`;
+      return `<path d="${f.d}" fill="${fills[f.id] || '#ffffff'}" data-r="${f.id}" class="rg"/>`;
+    })
+    .join('');
+  const lines = pic.lines.map((d) => `<path d="${d}"/>`).join('');
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOARD} ${BOARD}" width="${size}" height="${size}">` +
+    `<rect width="${BOARD}" height="${BOARD}" fill="${bg}"/>` +
+    `<g stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${regions}</g>` +
+    `<g fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" class="ln">${lines}</g>` +
+    `</svg>`
+  );
+}
+
+function drawStroke(ctx, s, k) {
+  const pts = s.pts;
+  ctx.strokeStyle = s.color;
+  ctx.fillStyle = s.color;
+  ctx.lineWidth = BRUSH * k;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (pts.length === 1) {
+    ctx.beginPath();
+    ctx.arc(pts[0][0] * k, pts[0][1] * k, (BRUSH * k) / 2, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0] * k, pts[0][1] * k);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * k, pts[i][1] * k);
+  ctx.stroke();
+}
+
+/** Miniatura PNG (data URL) de un dibujo, pintado desde los datos y no desde la pantalla. */
+async function makeThumb(pic, fills, strokes, px = 300) {
+  const url = URL.createObjectURL(new Blob([pictureMarkup(pic, fills, { size: px })], { type: 'image/svg+xml;charset=utf-8' }));
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = c.height = px;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, px, px);
+    ctx.globalCompositeOperation = 'multiply';
+    for (const s of strokes) drawStroke(ctx, s, px / BOARD);
+    return c.toDataURL('image/png');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function start(root, session) {
+  const { audio, t } = session;
+  const lvl = () => session.level;
+
+  // ---------- Estado ----------
+  let pic = pictureById(session.profile.animal && PICTURES.some((p) => p.id === session.profile.animal) ? session.profile.animal : 'gato');
+  let mode = 'fill';
+  let color = 0; // índice del lápiz
+  let fills = {}; // regionId -> color hex
+  let strokes = [];
+  let undo = []; // { k:'fill', id, prev } | { k:'stroke' }
+  let picId = null; // id del dibujo guardado que se está editando
+  let hits = 0;
+  let misses = 0;
+  let startedAt = performance.now();
+  let usedColors = new Set();
+  let announced = new Set();
+  let finished = false;
+  let rewarded = false;
+  let dirty = false;
+  const seen = new Set();
+  let destroyed = false;
+  const timers = new Set();
+  const later = (fn, ms) => {
+    const id = setTimeout(() => {
+      timers.delete(id);
+      if (!destroyed) fn();
+    }, ms);
+    timers.add(id);
+  };
+
+  // ---------- Elementos ----------
+  const board = h('div', { class: 'co-board' });
+  const canvas = h('canvas', { class: 'co-ink' });
+  const picBox = h('div', { class: 'co-pic' }, board);
+  const pencilBtns = PENCILS.map((p, i) =>
+    h('button', { class: 'co-pencil', type: 'button', style: { '--c': p.hex }, 'aria-label': p.id, onClick: () => pick(i) }, h('i', { class: 'tip' }), h('i', { class: 'tick', html: icon('check', 30) })),
+  );
+  const pal = h('div', { class: 'co-pal' }, pencilBtns);
+
+  const mkBtn = (name, label, fn, cls = '') => h('button', { class: 'btn co-tool ' + cls, type: 'button', 'aria-label': label, onClick: fn }, svgEl(icon(name, 40)));
+  const bFill = mkBtn('bucket', t('Rellenar'), () => setMode('fill'), 'mode');
+  const bFree = mkBtn('brush', t('Libre'), () => setMode('free'), 'mode');
+  const bUndo = mkBtn('undo', t('Deshacer'), () => doUndo());
+  const bClear = mkBtn('trash', t('Borrar todo'), () => askClear(), 'danger');
+  const bNext = mkBtn('next', t('Otro dibujo'), () => nextPicture(), 'good');
+  const bSave = mkBtn('save', t('Guardar'), () => save(true));
+  const bGal = mkBtn('gallery', t('Mis dibujos'), () => openGallery());
+  const tools = h('div', { class: 'co-tools' }, bFill, bFree, bUndo, bClear, bSave, bGal, bNext);
+
+  const wrap = h('div', { class: 'co' }, tools, picBox, pal);
+  root.append(wrap);
+
+  // ---------- Tablero ----------
+  let side = 300;
+  let k = 1; // píxeles del lienzo por unidad del dibujo
+  let svg = null;
+
+  function fit() {
+    const { w, h: hh } = sizeOf(picBox);
+    side = Math.floor(clamp(Math.min(w, hh) - 6, 120, 900));
+    board.style.width = board.style.height = side + 'px';
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = canvas.height = Math.round(side * dpr);
+    canvas.style.width = canvas.style.height = side + 'px';
+    k = canvas.width / BOARD;
+    redrawInk();
+  }
+  function redrawInk() {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of strokes) drawStroke(ctx, s, k);
+  }
+  const ro = new ResizeObserver(() => fit());
+  ro.observe(picBox);
+
+  function buildBoard() {
+    board.replaceChildren();
+    svg = svgEl(pictureMarkup(pic, fills, { size: BOARD }));
+    svg.removeAttribute('width');
+    svg.removeAttribute('height');
+    svg.setAttribute('class', 'co-svg');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', t('Dibujo para colorear'));
+    board.append(svg, canvas);
+    board.classList.toggle('free', mode === 'free');
+    fit();
+  }
+
+  function paintAll() {
+    if (!svg) return;
+    for (const p of svg.querySelectorAll('[data-r]')) p.setAttribute('fill', fills[p.dataset.r] || '#ffffff');
+  }
+
+  // ---------- Lápices y modos ----------
+  function pick(i, quiet = false) {
+    color = i;
+    pencilBtns.forEach((b, j) => b.classList.toggle('on', j === i));
+    if (!quiet) {
+      audio.note(i);
+      audio.music.poke();
+    }
+    const id = PENCILS[i].id;
+    if (!announced.has(id) && !quiet) {
+      announced.add(id);
+      session.track('color_used', { color: id });
+    }
+  }
+
+  function setMode(m, quiet = false) {
+    mode = m;
+    bFill.classList.toggle('on', m === 'fill');
+    bFree.classList.toggle('on', m === 'free');
+    board.classList.toggle('free', m === 'free');
+    if (!quiet) audio.tap();
+  }
+
+  // ---------- Rellenar ----------
+  function regionAt(x, y) {
+    const els = document.elementsFromPoint(x, y);
+    return els.find((e) => e.dataset?.r) || null;
+  }
+  function nearestRegion(x, y) {
+    const r = SNAP_PX[clamp(lvl(), 1, 5)] || 0;
+    if (!r) return null;
+    for (const f of [0.5, 1]) {
+      for (let a = 0; a < 8; a++) {
+        const el = regionAt(x + Math.cos((a * Math.PI) / 4) * r * f, y + Math.sin((a * Math.PI) / 4) * r * f);
+        if (el && board.contains(el)) return el;
+      }
+    }
+    return null;
+  }
+
+  function ripple(x, y, hex) {
+    const b = board.getBoundingClientRect();
+    const d = h('i', { class: 'co-ripple', style: { left: x - b.left + 'px', top: y - b.top + 'px', '--c': hex } });
+    board.append(d);
+    later(() => d.remove(), 650);
+  }
+
+  function onBoardDown(e) {
+    if (mode !== 'fill' || e.button > 0) return;
+    const hex = PENCILS[color].hex;
+    let el = e.target.closest?.('[data-r]') || null;
+    if (!el) el = nearestRegion(e.clientX, e.clientY);
+    ripple(e.clientX, e.clientY, hex);
+    audio.music.poke();
+    if (!el) {
+      misses++;
+      session.result({ task: 'fill', skills: ['fine_motor'], ok: false, attempts: 1 });
+      audio.tap();
+      return;
+    }
+    hits++;
+    session.result({ task: 'fill', skills: ['fine_motor'], ok: true, attempts: 1 });
+    const id = el.dataset.r;
+    const prev = fills[id] || null;
+    if (prev === hex) {
+      audio.tap();
+      return;
+    }
+    undo.push({ k: 'fill', id, prev });
+    fills[id] = hex;
+    usedColors.add(PENCILS[color].id);
+    dirty = true;
+    el.setAttribute('fill', hex);
+    el.classList.remove('flash');
+    void el.getBoundingClientRect(); // reinicia la animación
+    el.classList.add('flash');
+    later(() => el.classList.remove('flash'), 600);
+    audio.note(color, { gain: 0.3 });
+    audio.pop(0.4);
+    checkDone();
+  }
+  board.addEventListener('pointerdown', onBoardDown);
+
+  // ---------- Libre ----------
+  const live = new Map(); // pointerId -> trazo
+  canvas.addEventListener('pointerdown', (e) => {
+    if (mode !== 'free') return;
+    canvas.setPointerCapture?.(e.pointerId);
+    const p = unit(e);
+    const s = { color: PENCILS[color].hex, pts: [p] };
+    live.set(e.pointerId, s);
+    strokes.push(s);
+    undo.push({ k: 'stroke' });
+    usedColors.add(PENCILS[color].id);
+    dirty = true;
+    const id = PENCILS[color].id;
+    if (!announced.has(id)) {
+      announced.add(id);
+      session.track('color_used', { color: id });
+    }
+    drawStroke(canvas.getContext('2d'), s, k);
+    audio.music.poke();
+    audio.note(color, { gain: 0.18, dur: 0.5 });
+    if (strokes.length > MAX_STROKES) {
+      strokes.shift();
+      undo = undo.filter((u) => u.k !== 'stroke').concat(undo.filter((u) => u.k === 'stroke').slice(-MAX_STROKES));
+      redrawInk();
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const s = live.get(e.pointerId);
+    if (!s) return;
+    const last = s.pts[s.pts.length - 1];
+    const p = unit(e);
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 1.5) return;
+    s.pts.push(p);
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = BRUSH * k;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(last[0] * k, last[1] * k);
+    ctx.lineTo(p[0] * k, p[1] * k);
+    ctx.stroke();
+    audio.music.poke();
+  });
+  const endStroke = (e) => {
+    if (live.delete(e.pointerId)) checkDoneFree();
+  };
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+  function unit(e) {
+    const r = canvas.getBoundingClientRect();
+    return [clamp(((e.clientX - r.left) / r.width) * BOARD, 0, BOARD), clamp(((e.clientY - r.top) / r.height) * BOARD, 0, BOARD)];
+  }
+  function checkDoneFree() {
+    // En modo libre no hay "terminado": cada cierto número de trazos se da una pequeña alegría.
+    if (strokes.length % 12 === 0 && strokes.length > 0) {
+      audio.good();
+    }
+  }
+
+  // ---------- Terminar ----------
+  function regionTotal() {
+    return pic.regions;
+  }
+  function checkDone() {
+    if (finished) return;
+    if (Object.keys(fills).length < regionTotal()) return;
+    finished = true;
+    finishPicture();
+  }
+
+  async function finishPicture() {
+    const total = hits + misses;
+    const ratio = total ? hits / total : 1;
+    const colors = new Set(Object.values(fills)).size;
+    const secs = Math.round((performance.now() - startedAt) / 1000);
+    session.track('fill_precision', { hits, misses, ratio: Math.round(ratio * 100) / 100 });
+    session.track('drawing_done', { pictureId: pic.id, colors, durationSec: secs });
+    // Creatividad: cuántos colores distintos usó, sin que haya una paleta "correcta".
+    const variety = clamp((colors - 1) / Math.max(1, Math.min(6, regionTotal() - 1)), 0, 1);
+    session.result({ task: 'palette', skills: ['creativity'], ok: true, attempts: 1, score: 0.35 + 0.65 * variety });
+    session.report({ ok: true, score: clamp(ratio * 1.05, 0, 1) });
+    await save(false);
+    audio.celebrate();
+    session.celebrate({ big: true });
+    if (!rewarded) {
+      rewarded = true;
+      session.reward(1);
+    }
+    later(() => bNext.classList.add('pulse'), 2400);
+  }
+
+  // ---------- Deshacer y borrar ----------
+  function doUndo() {
+    const u = undo.pop();
+    if (!u) {
+      audio.tap();
+      return;
+    }
+    audio.swoosh();
+    if (u.k === 'fill') {
+      if (u.prev) fills[u.id] = u.prev;
+      else delete fills[u.id];
+      paintAll();
+    } else {
+      strokes.pop();
+      redrawInk();
+    }
+    finished = false;
+    bNext.classList.remove('pulse');
+    dirty = true;
+  }
+
+  let clearTimer = null;
+  function askClear() {
+    if (!bClear.classList.contains('sure')) {
+      if (!undo.length) return audio.tap();
+      bClear.classList.add('sure');
+      bClear.replaceChildren(svgEl(icon('check', 40)));
+      audio.oops();
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(resetClear, 3000);
+      timers.add(clearTimer);
+      return;
+    }
+    resetClear();
+    clearAll();
+  }
+  function resetClear() {
+    clearTimeout(clearTimer);
+    bClear.classList.remove('sure');
+    bClear.replaceChildren(svgEl(icon('trash', 40)));
+  }
+  function clearAll() {
+    audio.swoosh();
+    fills = {};
+    strokes = [];
+    undo = [];
+    usedColors = new Set();
+    hits = misses = 0;
+    finished = false;
+    picId = null;
+    dirty = false;
+    startedAt = performance.now();
+    paintAll();
+    redrawInk();
+    bNext.classList.remove('pulse');
+  }
+
+  // ---------- Dibujo siguiente ----------
+  function allowed() {
+    const max = MAX_REGIONS[clamp(lvl(), 1, 5)];
+    const ok = PICTURES.filter((p) => p.regions <= max);
+    return ok.length ? ok : PICTURES;
+  }
+  async function nextPicture() {
+    audio.swoosh();
+    if (dirty && !finished) await save(false);
+    seen.add(pic.id);
+    const pool = allowed();
+    let fresh = pool.filter((p) => !seen.has(p.id) && p.id !== pic.id);
+    if (!fresh.length) {
+      seen.clear();
+      fresh = pool.filter((p) => p.id !== pic.id);
+    }
+    openPicture(fresh[Math.floor(Math.random() * fresh.length)] || pic);
+  }
+
+  function openPicture(p, saved = null) {
+    pic = p;
+    fills = saved ? { ...saved.fills } : {};
+    strokes = saved ? saved.strokes.map((s) => ({ color: s.color, pts: s.pts.map((q) => [...q]) })) : [];
+    undo = [];
+    usedColors = new Set();
+    rewarded = false;
+    picId = saved ? saved.id : null;
+    hits = misses = 0;
+    finished = !!saved && Object.keys(fills).length >= pic.regions;
+    dirty = false;
+    startedAt = performance.now();
+    bNext.classList.remove('pulse');
+    resetClear();
+    buildBoard();
+    board.animate([{ transform: 'scale(0.9) rotate(-2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.4,.4,1)' });
+  }
+
+  // ---------- Guardar y galería ----------
+  async function save(manual) {
+    if (!Object.keys(fills).length && !strokes.length) {
+      if (manual) audio.tap();
+      return;
+    }
+    const id = picId || 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    picId = id;
+    try {
+      const thumb = await makeThumb(pic, fills, strokes);
+      await storage.drawings.put({ id, ts: Date.now(), pictureId: pic.id, fills: { ...fills }, strokes: strokes.map((s) => ({ color: s.color, pts: s.pts.map((q) => q.map((n) => Math.round(n * 10) / 10)) })), thumb });
+      dirty = false;
+      await trimSaved();
+    } catch (e) {
+      console.warn('No se pudo guardar el dibujo', e);
+      return;
+    }
+    if (manual) {
+      audio.good();
+      bSave.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25) rotate(-8deg)' }, { transform: 'scale(1)' }], { duration: 450 });
+      flashSaved();
+    }
+  }
+  async function trimSaved() {
+    const all = await storage.drawings.all();
+    for (const d of all.slice(MAX_SAVED)) await storage.drawings.del(d.id);
+  }
+  function flashSaved() {
+    const ok = h('div', { class: 'co-saved', html: icon('check', 90) });
+    board.append(ok);
+    later(() => ok.remove(), 1100);
+  }
+
+  async function openGallery() {
+    audio.tap();
+    const all = await storage.drawings.all();
+    const grid = h('div', { class: 'co-grid' });
+    const layer = h(
+      'div',
+      { class: 'co-gallery' },
+      h('div', { class: 'co-gal-bar' }, h('button', { class: 'btn round', type: 'button', 'aria-label': t('Volver'), onClick: () => layer.remove() }, svgEl(icon('back', 44)))),
+      all.length ? grid : h('div', { class: 'co-empty' }, svgEl(icon('gallery', 120))),
+    );
+    for (const d of all) {
+      grid.append(
+        h(
+          'button',
+          {
+            class: 'co-thumb',
+            type: 'button',
+            'aria-label': t('Abrir dibujo'),
+            onClick: () => {
+              layer.remove();
+              audio.good();
+              openPicture(pictureById(d.pictureId), d);
+            },
+          },
+          h('img', { src: d.thumb, alt: '', draggable: 'false' }),
+        ),
+      );
+    }
+    wrap.append(layer);
+  }
+
+  // ---------- Arranque ----------
+  buildBoard();
+  setMode('fill', true);
+  const favorite = PENCILS.findIndex((p) => p.hex.toLowerCase() === String(session.accent || '').toLowerCase());
+  pick(Math.max(0, favorite), true);
+  wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+
+  return {
+    destroy() {
+      destroyed = true;
+      timers.forEach(clearTimeout);
+      ro.disconnect();
+      // Lo pintado no se pierde al salir.
+      if (dirty && (Object.keys(fills).length || strokes.length)) {
+        const snap = { pic, fills: { ...fills }, strokes: strokes.map((s) => ({ ...s })), id: picId };
+        const id = snap.id || 'd' + Date.now().toString(36);
+        makeThumb(snap.pic, snap.fills, snap.strokes)
+          .then((thumb) => storage.drawings.put({ id, ts: Date.now(), pictureId: snap.pic.id, fills: snap.fills, strokes: snap.strokes, thumb }))
+          .catch(() => {});
+      }
+      wrap.remove();
+    },
+  };
+}

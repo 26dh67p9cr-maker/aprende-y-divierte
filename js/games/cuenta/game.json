@@ -1,0 +1,10 @@
+{
+  "id": "cuenta",
+  "name": "Cuenta con el gato",
+  "version": "1.0.0",
+  "bundled": true,
+  "description": "Toca para contar de 1 a 5 y elige cuántos hay.",
+  "minAge": 3,
+  "maxAge": 5,
+  "skills": ["counting", "attention"]
+}

@@ -9,11 +9,60 @@
 //
 // BUILD y PRECACHE los escribe `node tools/build.mjs`. No se editan a mano.
 
-const BUILD = 'dev';
+const BUILD = '6f7910d7f844';
 const SHELL_CACHE = `ayd-shell-${BUILD}`;
 const PRECACHE = [
 /*PRECACHE-START*/
-  './'
+  './',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/icon-maskable-512.png',
+  './assets/icons/icon.svg',
+  './css/base.css',
+  './css/games.css',
+  './css/parent.css',
+  './index.html',
+  './js/core/app.js',
+  './js/core/audio.js',
+  './js/core/celebrate.js',
+  './js/core/difficulty.js',
+  './js/core/games.js',
+  './js/core/hash.js',
+  './js/core/i18n.js',
+  './js/core/icons.js',
+  './js/core/limits.js',
+  './js/core/mascot.js',
+  './js/core/palette.js',
+  './js/core/rewards.js',
+  './js/core/runtime.js',
+  './js/core/shapes.js',
+  './js/core/storage.js',
+  './js/core/telemetry.js',
+  './js/core/ui.js',
+  './js/core/updater.js',
+  './js/core/util.js',
+  './js/core/version.js',
+  './js/games/burbujas/index.js',
+  './js/games/colorear/index.js',
+  './js/games/colorear/pictures.js',
+  './js/games/cuenta/index.js',
+  './js/games/formas/index.js',
+  './js/i18n/es-MX.js',
+  './js/parent/analytics.js',
+  './js/parent/charts.js',
+  './js/parent/demo.js',
+  './js/parent/gate.js',
+  './js/parent/index.js',
+  './js/parent/setup.js',
+  './js/parent/tabs/ajustes.js',
+  './js/parent/tabs/desempeno.js',
+  './js/parent/tabs/juegos.js',
+  './js/parent/tabs/limites.js',
+  './js/parent/tabs/privacidad.js',
+  './js/parent/tabs/resumen.js',
+  './js/parent/tabs/uso.js',
+  './js/parent/widgets.js',
+  './manifest.json'
 /*PRECACHE-END*/
 ];
 

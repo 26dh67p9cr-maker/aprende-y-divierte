@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "app": {
+    "version": "1.0.0",
+    "build": "6f7910d7f844"
+  },
+  "games": [
+    {
+      "id": "burbujas",
+      "version": "1.0.0",
+      "bundled": true,
+      "name": "Burbujas",
+      "description": "Burbujas que suben y suenan al reventar. Sin prisa y sin perder nunca.",
+      "minAge": 2,
+      "maxAge": 4,
+      "skills": [
+        "fine_motor",
+        "attention"
+      ],
+      "size": 5330,
+      "files": [
+        {
+          "path": "js/games/burbujas/index.js",
+          "sha256": "2b8a0ac6242c22834152268e40a5826b17242b1ba15c5f7abd4ee16f2d970008",
+          "size": 5330
+        }
+      ]
+    },
+    {
+      "id": "colorear",
+      "version": "1.0.0",
+      "bundled": true,
+      "name": "Colorear",
+      "description": "Nueve dibujos para pintar con lápices que suenan, en modo Rellenar o Libre.",
+      "minAge": 2,
+      "maxAge": 6,
+      "skills": [
+        "creativity",
+        "colors",
+        "fine_motor"
+      ],
+      "size": 27556,
+      "files": [
+        {
+          "path": "js/games/colorear/index.js",
+          "sha256": "1f7a213003420bceeeb5ade8dfc1adce7a332cbc8621dd9b77c562182a4aabe8",
+          "size": 18466
+        },
+        {
+          "path": "js/games/colorear/pictures.js",
+          "sha256": "cafbec6ed11f8564eeae6e4ef6daea922f407aec69556fbb5b6750819b3fadb7",
+          "size": 9090
+        }
+      ]
+    },
+    {
+      "id": "cuenta",
+      "version": "1.0.0",
+      "bundled": true,
+      "name": "Cuenta con el gato",
+      "description": "Toca para contar de 1 a 5 y elige cuántos hay.",
+      "minAge": 3,
+      "maxAge": 5,
+      "skills": [
+        "counting",
+        "attention"
+      ],
+      "size": 8599,
+      "files": [
+        {
+          "path": "js/games/cuenta/index.js",
+          "sha256": "234cca77f97f83bd331bb3cf2beb2ff2c5a45c6638544967b69769fe292433dd",
+          "size": 8599
+        }
+      ]
+    },
+    {
+      "id": "formas",
+      "version": "1.0.0",
+      "bundled": true,
+      "name": "Formas y colores",
+      "description": "Arrastra cada pieza a su silueta o a la canasta de su color.",
+      "minAge": 2,
+      "maxAge": 5,
+      "skills": [
+        "shapes",
+        "colors",
+        "fine_motor"
+      ],
+      "size": 7533,
+      "files": [
+        {
+          "path": "js/games/formas/index.js",
+          "sha256": "2c176a9e3ce158c22430696be147cd2e5cc72cfa37ccc2f0d853ca8a4c1e5d82",
+          "size": 7533
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "formas",
+  "name": "Formas y colores",
+  "version": "1.0.0",
+  "bundled": true,
+  "description": "Arrastra cada pieza a su silueta o a la canasta de su color.",
+  "minAge": 2,
+  "maxAge": 5,
+  "skills": ["shapes", "colors", "fine_motor"]
+}

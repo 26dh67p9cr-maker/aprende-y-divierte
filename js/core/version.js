@@ -1,2 +1,3 @@
-export const APP_VERSION = '0.0.0';
-export const APP_BUILD = 'dev';
+// Generado por tools/build.mjs. No editar a mano.
+export const APP_VERSION = '1.0.0';
+export const APP_BUILD = '6f7910d7f844';

@@ -1,0 +1,10 @@
+{
+  "id": "burbujas",
+  "name": "Burbujas",
+  "version": "1.0.0",
+  "bundled": true,
+  "description": "Burbujas que suben y suenan al reventar. Sin prisa y sin perder nunca.",
+  "minAge": 2,
+  "maxAge": 4,
+  "skills": ["fine_motor", "attention"]
+}
