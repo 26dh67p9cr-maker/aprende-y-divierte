@@ -9,11 +9,36 @@
 //
 // BUILD y PRECACHE los escribe `node tools/build.mjs`. No se editan a mano.
 
-const BUILD = '92ba15992cdc';
+const BUILD = '016d2b36182a';
 const SHELL_CACHE = `ayd-shell-${BUILD}`;
 const PRECACHE = [
 /*PRECACHE-START*/
   './',
+  './.scratch/capturas/10-menu.png',
+  './.scratch/capturas/11-colorear.png',
+  './.scratch/capturas/12-colorear-pintado.png',
+  './.scratch/capturas/13-colorear-fiesta.png',
+  './.scratch/capturas/14-colorear-libre.png',
+  './.scratch/capturas/15-galeria.png',
+  './.scratch/capturas/20-burbujas.png',
+  './.scratch/capturas/30-formas.png',
+  './.scratch/capturas/31-formas-ronda.png',
+  './.scratch/capturas/40-cuenta.png',
+  './.scratch/capturas/41-cuenta-opciones.png',
+  './.scratch/capturas/42-cuenta-2.png',
+  './.scratch/capturas/50-pin-mal.png',
+  './.scratch/capturas/60-resumen.png',
+  './.scratch/capturas/61-limites.png',
+  './.scratch/capturas/62-uso.png',
+  './.scratch/capturas/63-desempeno.png',
+  './.scratch/capturas/64-juegos.png',
+  './.scratch/capturas/65-ajustes.png',
+  './.scratch/capturas/66-privacidad.png',
+  './.scratch/capturas/70-descanso.png',
+  './.scratch/capturas/80-novedades.png',
+  './.scratch/capturas/81-instalado.png',
+  './.scratch/capturas/82-juego-instalado.png',
+  './.scratch/capturas/83-sin-conexion.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',

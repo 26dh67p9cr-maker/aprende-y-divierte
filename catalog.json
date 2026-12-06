@@ -2,7 +2,7 @@
   "schema": 1,
   "app": {
     "version": "1.0.0",
-    "build": "92ba15992cdc"
+    "build": "016d2b36182a"
   },
   "games": [
     {
@@ -48,7 +48,7 @@
         },
         {
           "path": "js/games/colorear/pictures.js",
-          "sha256": "cafbec6ed11f8564eeae6e4ef6daea922f407aec69556fbb5b6750819b3fadb7",
+          "sha256": "c27c8fc91ec6edffa06fa96c393b0ba53c1a62846f4c7363009903c2fb647741",
           "size": 9090
         }
       ]
