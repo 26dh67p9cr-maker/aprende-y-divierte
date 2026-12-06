@@ -76,7 +76,7 @@ Prioridad: **A** = bloquea publicar/usar con confianza · **B** = importante · 
 
 - **Música suave «al pintar»**: existe (generativa, caja de música, se enciende con la actividad). No hay
   melodía compuesta ni selección de pista; sólo volumen y encendido en Ajustes.
-- **Pagos de límite «por día o turno»**: la regla es por día (y por juego dentro del día). No hay
+- **Límite «por día o turno»**: la regla es por día (y por juego dentro del día). No hay
   «turnos» de varias franjas en el mismo día.
 - **Evaluación**: la habilidad *atención* se deduce de duración de sesión y frustración, no de una tarea
   propia. Los umbrales (≥5 tareas, 45/75 puntos, ±5 de tendencia) son criterio, no validación pedagógica.
@@ -85,8 +85,8 @@ Prioridad: **A** = bloquea publicar/usar con confianza · **B** = importante · 
 - **Íconos y mascota** son vectores propios sencillos; no hay ilustración profesional ni capturas
   (`screenshots`) en `manifest.json`.
 - **Dibujos de Colorear**: 9 siluetas trazadas a mano en código. La estrella sale como pentagrama
-  dividido; el pez y el gato son mejorables. Hay un script de hoja de contactos improvisado (no
-  commiteado) en el historial de esta conversación; conviene agregar `tools/hoja-dibujos.mjs`.
+  dividido; el pez y el gato son mejorables. No hay una herramienta para ver los 9 dibujos
+  juntos; conviene agregar `tools/hoja-dibujos.mjs` (servir, importar `pictureMarkup` y capturar).
 
 ## 5. Ideas para mejorar (por orden de valor)
 
