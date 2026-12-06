@@ -217,7 +217,14 @@ button {
 .home-head .hello {
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 14px;
+  max-width: 100%;
+}
+/* junto a la mascota, el nombre usa sólo el espacio que sobra (en el teléfono, menos letra) */
+.home-head .name-letters {
+  --fs: clamp(34px, min(calc(56vw / var(--n, 6)), 88px), 96px);
 }
 .home-grid {
   flex: 1;

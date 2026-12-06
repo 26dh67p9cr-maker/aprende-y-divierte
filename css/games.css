@@ -72,12 +72,12 @@
 }
 @media (orientation: portrait) {
   .co {
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas: 'tools' 'pic' 'pal';
   }
   .co-tools {
-    grid-auto-flow: column;
-    grid-auto-columns: var(--tb);
+    grid-template-columns: repeat(auto-fit, var(--tb)); /* en pantallas angostas se acomodan en dos renglones */
   }
   .co-pal {
     grid-template-columns: repeat(5, var(--pb));
