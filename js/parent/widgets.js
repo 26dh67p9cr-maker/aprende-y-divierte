@@ -50,7 +50,7 @@ export function stepper({ value, min = 0, max = 600, step = 5, suffix = ' min', 
   const inf = nullable
     ? h('button', { class: 'p-btn small', type: 'button', title: t('Sin límite'), 'aria-label': t('Sin límite'), onClick: () => set(value == null ? 30 : null) }, '∞')
     : null;
-  wrap.append(minus, label, plus, inf);
+  wrap.append(...[minus, label, plus, inf].filter(Boolean));
   paint();
   return wrap;
 }
