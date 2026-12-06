@@ -75,7 +75,7 @@ games.sort((a, b) => a.id.localeCompare(b.id));
 const notBundled = games.filter((g) => !g.bundled).map((g) => g.id);
 
 // ---------- Archivos de la app (shell) ----------
-const SKIP_DIRS = ['.git', '.github', 'node_modules', 'tests', 'tools', 'docs'];
+const SKIP_DIRS = ['.git', '.github', '.scratch', 'node_modules', 'tests', 'tools', 'docs'];
 const SKIP_FILES = new Set(['sw.js', 'catalog.json', 'package.json', '.gitignore', '.gitattributes']);
 const shell = walk(ROOT)
   .map(rel)
