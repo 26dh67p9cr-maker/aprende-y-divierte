@@ -1,0 +1,10 @@
+{
+  "id": "ejemplo",
+  "name": "Toca la estrella",
+  "version": "1.0.0",
+  "bundled": false,
+  "description": "Juego de ejemplo: toca la estrella cada vez que cambia de lugar.",
+  "minAge": 2,
+  "maxAge": 5,
+  "skills": ["fine_motor"]
+}
