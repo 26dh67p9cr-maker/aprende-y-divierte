@@ -98,11 +98,9 @@ function newsItem(n, ctx) {
     bar.hidden = false;
     try {
       await updater.installGame(n.id, { onProgress: (p) => (bar.firstChild.style.width = Math.round(p * 100) + '%') });
-      const g = storage.get('games');
       loadInstalled();
       toast(n.kind === 'update' ? t('Actualizado. Se aplica al reiniciar la app.') : t('Instalado. Queda APAGADO: actívalo en «Mis juegos» y define sus límites.'));
       ctx.refresh();
-      void g;
     } catch (e) {
       btn.disabled = false;
       bar.hidden = true;

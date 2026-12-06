@@ -1,5 +1,6 @@
 // Celebraciones: confeti, mascota que festeja y el nombre de la niña. Siempre positivas.
 import { h, reducedMotion } from './ui.js';
+import { sleep } from './util.js';
 import { audio } from './audio.js';
 import { createMascot, mascotMood, nameLetters } from './mascot.js';
 import { PENCILS } from './palette.js';
@@ -62,7 +63,8 @@ export function celebrate(host, { big = false, profile, accent } = {}) {
   audio.celebrate();
   const layer = h('div', { class: 'celebrate' });
   host.append(layer);
-  const done = confetti(layer, { count: big ? 140 : 70, ms: big ? 3200 : 2000 });
+  // Con «reducir movimiento» no hay confeti, pero la tarjeta y el nombre se quedan un rato a la vista.
+  const done = reducedMotion() ? sleep(big ? 2200 : 1200) : confetti(layer, { count: big ? 140 : 70, ms: big ? 3200 : 2000 });
   if (big) {
     const m = createMascot({ accent, size: 190 });
     layer.append(h('div', { class: 'celebrate-card' }, m, nameLetters(profile?.name, { accent, cls: 'big' })));

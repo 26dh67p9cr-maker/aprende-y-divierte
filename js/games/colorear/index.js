@@ -30,8 +30,10 @@ export function pictureMarkup(pic, fills = {}, { size = BOARD, bg = '#ffffff' } 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOARD} ${BOARD}" width="${size}" height="${size}">` +
     `<rect width="${BOARD}" height="${BOARD}" fill="${bg}"/>` +
+    `<g transform="translate(12 12) scale(0.94)">` +
     `<g stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${regions}</g>` +
     `<g fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" class="ln">${lines}</g>` +
+    `</g>` +
     `</svg>`
   );
 }
@@ -333,7 +335,6 @@ export async function start(root, session) {
     session.result({ task: 'palette', skills: ['creativity'], ok: true, attempts: 1, score: 0.35 + 0.65 * variety });
     session.report({ ok: true, score: clamp(ratio * 1.05, 0, 1) });
     await save(false);
-    audio.celebrate();
     session.celebrate({ big: true });
     if (!rewarded) {
       rewarded = true;

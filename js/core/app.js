@@ -1,6 +1,7 @@
 // Arranque y navegación: menú, juegos, pantalla de descanso, álbum de pegatinas y panel de papás.
 
-import { h, svgEl, animateOnce, sleep } from './ui.js';
+import { h, svgEl, animateOnce } from './ui.js';
+import { sleep } from './util.js';
 import { icon } from './icons.js';
 import { storage } from './storage.js';
 import { loadLang, t } from './i18n.js';
@@ -18,12 +19,13 @@ import { lockButton } from '../parent/gate.js';
 const app = document.getElementById('app');
 const IDLE_MS = 120_000; // sin tocar la pantalla 2 minutos: deja de contar el tiempo
 
-const ui = { mode: 'boot', screen: null, game: null, instance: null, cleanup: [], banner: null, warnUntil: 0 };
+const ui = { mode: 'boot', screen: null, game: null, instance: null, cleanup: [], pre: [], banner: null, warnUntil: 0 };
 let lastInput = performance.now();
 
 // ---------- Utilidades de pantalla ----------
 function setScreen(el, mode) {
   ui.cleanup.splice(0).forEach((fn) => fn());
+  ui.cleanup.push(...ui.pre.splice(0)); // lo que se suscribió al armar esta pantalla vive hasta que se cambie
   ui.screen?.remove();
   ui.screen = el;
   ui.mode = mode;
@@ -46,7 +48,7 @@ function starsMeter({ compact = false } = {}) {
     );
   };
   paint();
-  ui.cleanup.push(
+  ui.pre.push(
     onRewards(() => {
       paint();
       animateOnce(el, 'pulse', 700);
@@ -63,13 +65,14 @@ function showHome() {
   mascotMood(mascot, 'waving', 2600);
   const games = visibleGames(age());
 
-  const grid = h('div', { class: 'home-grid' });
+  // 4 juegos se ven mejor en 2 x 2 que en 3 + 1: las columnas dependen de cuántos hay.
+  const grid = h('div', { class: 'home-grid', style: { '--cols': games.length <= 4 ? 2 : games.length <= 6 ? 3 : 4 } });
   games.forEach((g, i) => {
     const status = rt.engine.status(g.id);
     const resting = !status.ok;
     const card = h(
       'button',
-      { class: `game-card tint-${i % 5}` + (resting ? ' resting' : ''), type: 'button', style: { '--i': i }, 'aria-label': g.name },
+      { class: `game-card tint-${i % 5}` + (resting ? ' resting' : ''), type: 'button', style: { '--i': i }, 'aria-label': g.name, 'data-game': g.id },
       h('div', { class: 'gi' }, gameIcon(g)),
       resting ? h('span', { class: 'zz', html: icon('moon', 36) }) : null,
       );
