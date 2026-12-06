@@ -1,0 +1,6 @@
+# Los archivos se guardan siempre con LF: así las huellas SHA-256 del catálogo
+# son las mismas en cualquier computadora y en GitHub Pages.
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary

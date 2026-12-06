@@ -1,0 +1,13 @@
+{
+  "name": "aprende-y-divierte",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PWA de juegos para niñas y niños de 2 a 5 años. Sin dependencias: este archivo sólo declara los comandos de desarrollo.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test",
+    "icons": "node tools/make-icons.mjs",
+    "servir": "python -m http.server 8080"
+  }
+}

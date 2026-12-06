@@ -1,0 +1,628 @@
+/* Aprende y Diviértete — estilos base: colores, tipografía grande y redondeada, botones enormes. */
+
+:root {
+  --bg: #fff6dc;
+  --bg2: #ffe9a8;
+  --ink: #2b2350;
+  --ink-soft: #5c5486;
+  --card: #ffffff;
+  --accent: #ff8a1f;
+  --good: #2fbf5b;
+  --bad: #ff5a6a;
+  --line: #2b2350;
+  --tap: 88px; /* objetivo táctil mínimo recomendado: 80 px */
+  --radius: 30px;
+  --shadow: 0 7px 0 rgba(43, 35, 80, 0.2);
+  --font: ui-rounded, 'Nunito', 'Baloo 2', 'Varela Round', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.25;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 5px solid #2d6cff;
+  outline-offset: 3px;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(120% 90% at 50% 0%, var(--bg) 0%, var(--bg2) 100%);
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+  animation: screen-in 0.35s ease-out;
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* ---------- Botones grandes ---------- */
+.btn {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border-radius: 26px;
+  background: var(--card);
+  border: 5px solid var(--line);
+  box-shadow: var(--shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 18px;
+  color: var(--ink);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:active,
+.btn.pressed {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 rgba(43, 35, 80, 0.2);
+}
+.btn.round {
+  border-radius: 50%;
+  padding: 0;
+}
+.btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn.good {
+  background: var(--good);
+  color: #fff;
+}
+.btn.bad {
+  background: var(--bad);
+  color: #fff;
+}
+.btn[disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.btn svg {
+  display: block;
+}
+.btn.on {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ---------- Barra superior de los juegos ---------- */
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 6px;
+  min-height: calc(var(--tap) + 18px);
+}
+.topbar .spacer {
+  flex: 1;
+}
+.game-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.moon-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  color: #6a4fd8;
+  animation: sway 3s ease-in-out infinite;
+}
+.moon-ring svg.ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+/* ---------- Medidor de estrellas ---------- */
+.stars-meter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 4px solid var(--line);
+  border-radius: 40px;
+  padding: 6px 14px;
+  color: #ffb300;
+  min-height: 56px;
+}
+.stars-meter .slot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e6e0f5;
+  transition: background 0.3s, transform 0.3s;
+}
+.stars-meter .slot.on {
+  background: #ffc61a;
+  transform: scale(1.1);
+}
+.stars-meter .count {
+  color: var(--ink);
+  font-size: 22px;
+}
+.stars-meter.pulse {
+  animation: pop-in 0.6s;
+}
+
+/* ---------- Inicio ---------- */
+.home {
+  align-items: stretch;
+}
+.home-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 14px 20px 0;
+  flex-wrap: wrap;
+}
+.home-head .hello {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.home-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 22px;
+  padding: 18px 26px 26px;
+  align-content: center;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.game-card {
+  position: relative;
+  min-height: 190px;
+  border-radius: 38px;
+  background: var(--card);
+  border: 6px solid var(--line);
+  box-shadow: 0 9px 0 rgba(43, 35, 80, 0.22);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  transition: transform 0.1s;
+  overflow: hidden;
+}
+.game-card:active {
+  transform: translateY(6px);
+}
+.game-card .gi {
+  width: min(62%, 150px);
+  aspect-ratio: 1;
+  display: block;
+  animation: bob 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.6s);
+}
+.game-card .gi svg,
+.game-card .gi img {
+  width: 100%;
+  height: 100%;
+}
+.game-card.tint-0 { background: #e6f8ff; }
+.game-card.tint-1 { background: #ffeaf4; }
+.game-card.tint-2 { background: #eaffe9; }
+.game-card.tint-3 { background: #fff2d6; }
+.game-card.tint-4 { background: #f0e9ff; }
+.game-card.resting {
+  filter: grayscale(0.85);
+  opacity: 0.6;
+}
+.game-card.resting::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.game-card .zz {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  color: #6a4fd8;
+}
+.corner-btn {
+  position: absolute;
+  bottom: calc(10px + var(--safe-b));
+  min-width: 80px;
+  min-height: 80px;
+  display: grid;
+  place-items: center;
+  opacity: 0.42;
+  color: var(--ink);
+  border-radius: 24px;
+}
+.corner-btn.right {
+  right: calc(10px + var(--safe-r));
+}
+.corner-btn.left {
+  left: calc(10px + var(--safe-l));
+  opacity: 0.9;
+}
+.corner-btn .ring {
+  position: absolute;
+  inset: 6px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.corner-btn .ring circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.album-btn {
+  position: absolute;
+  bottom: calc(10px + var(--safe-b));
+  left: calc(10px + var(--safe-l));
+}
+
+/* ---------- Mascota ---------- */
+.mascot {
+  width: var(--m, 140px);
+  aspect-ratio: 200 / 220;
+  flex: none;
+  display: inline-block;
+}
+.mascot svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.m-eyes {
+  transform-origin: 100px 88px;
+  animation: blink 4.6s infinite;
+}
+.m-tail {
+  transform-origin: 150px 190px;
+  animation: wag 2.6s ease-in-out infinite;
+}
+.m-arm {
+  transform-origin: 150px 140px;
+}
+.m-zzz {
+  opacity: 0;
+}
+.mascot.waving .m-arm {
+  animation: wave 0.45s ease-in-out infinite alternate;
+}
+.mascot.jump,
+.mascot.cheer {
+  animation: jump 0.7s ease-out 2;
+}
+.mascot.cheer .m-arm {
+  animation: wave 0.3s ease-in-out infinite alternate;
+}
+.mascot.nod {
+  animation: nod 0.5s ease-in-out 1;
+}
+.mascot.sleepy .m-eyes {
+  animation: none;
+  transform: scaleY(0.1);
+}
+.mascot.sleepy .m-zzz {
+  opacity: 1;
+  animation: zzz 2.4s ease-in-out infinite;
+}
+.mascot.sleepy {
+  animation: sway 4s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95.5% { transform: scaleY(0.08); }
+}
+@keyframes wag {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes wave {
+  from { transform: rotate(-12deg); }
+  to { transform: rotate(38deg); }
+}
+@keyframes jump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(-34px) scale(0.96, 1.05); }
+  70% { transform: translateY(0) scale(1.06, 0.94); }
+}
+@keyframes nod {
+  50% { transform: translateY(10px) rotate(-3deg); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes zzz {
+  0%, 100% { transform: translateY(0); opacity: 0.4; }
+  50% { transform: translateY(-8px); opacity: 1; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-12px) rotate(-3deg); }
+  50% { transform: translateX(10px) rotate(3deg); }
+  80% { transform: translateX(-6px); }
+}
+@keyframes pulse-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 200, 0, 0)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 18px rgba(255, 190, 0, 0.95)); transform: scale(1.07); }
+}
+.shake { animation: shake 0.45s; }
+.pop { animation: pop-in 0.45s; }
+.glow { animation: pulse-glow 1s ease-in-out infinite; }
+
+/* ---------- Nombre con letras que brincan ---------- */
+.name-letters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  --fs: clamp(40px, min(calc(86vw / var(--n, 6)), 88px), 96px);
+}
+.name-letters.big {
+  --fs: clamp(52px, min(calc(88vw / var(--n, 6)), 120px), 130px);
+}
+.name-letters .nl {
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--fs) * 0.82);
+  height: calc(var(--fs) * 1.1);
+  padding: 0 6px;
+  font-size: var(--fs);
+  line-height: 1;
+  border-radius: calc(var(--fs) * 0.3);
+  background: #fff;
+  color: var(--c, var(--accent));
+  border: 5px solid var(--line);
+  box-shadow: 0 6px 0 rgba(43, 35, 80, 0.2);
+  animation: letter-bounce 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.14s);
+}
+.name-letters .nl-star {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  min-width: 0;
+  height: auto;
+}
+.name-letters .nl-gap {
+  width: calc(var(--fs) * 0.4);
+}
+@keyframes letter-bounce {
+  0%, 55%, 100% { transform: translateY(0) rotate(0); }
+  20% { transform: translateY(calc(var(--fs) * -0.28)) rotate(-4deg); }
+  38% { transform: translateY(0) rotate(3deg); }
+}
+
+/* ---------- Celebración ---------- */
+.celebrate {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.confetti {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+.celebrate-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 28px;
+  border-radius: 44px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 6px solid var(--line);
+  box-shadow: 0 10px 0 rgba(43, 35, 80, 0.25);
+  animation: pop-in 0.5s;
+  max-width: 94vw;
+}
+
+/* ---------- Pantalla de descanso (límite alcanzado) ---------- */
+.lock-screen {
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: radial-gradient(120% 100% at 50% 0%, #4a3fa8 0%, #241d5c 100%);
+  color: #fff;
+  text-align: center;
+  overflow: hidden;
+}
+.lock-screen .name-letters .nl {
+  color: var(--c);
+}
+.lock-screen .moon {
+  color: #ffe38a;
+  animation: sway 5s ease-in-out infinite;
+}
+.lock-screen .twinkle {
+  position: absolute;
+  color: #ffe38a;
+  animation: twinkle 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* ---------- Aviso suave de poco tiempo ---------- */
+.sleepy-banner {
+  position: absolute;
+  top: calc(12px + var(--safe-t));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 22px 8px 12px;
+  border-radius: 60px;
+  background: #fff;
+  color: #6a4fd8;
+  border: 5px solid var(--line);
+  box-shadow: 0 8px 0 rgba(43, 35, 80, 0.22);
+  animation: banner 6s ease-in-out forwards;
+}
+@keyframes banner {
+  0% { opacity: 0; transform: translate(-50%, -80px); }
+  10%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -80px); }
+}
+
+/* ---------- Ventanas (confirmaciones) ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: rgba(43, 35, 80, 0.5);
+  animation: screen-in 0.2s;
+}
+.dialog {
+  background: #fff;
+  border: 6px solid var(--line);
+  border-radius: 40px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  max-width: 92vw;
+  box-shadow: 0 12px 0 rgba(43, 35, 80, 0.3);
+  animation: pop-in 0.35s;
+}
+.dialog .row {
+  display: flex;
+  gap: 26px;
+}
+
+/* ---------- Álbum de pegatinas ---------- */
+.album-grid {
+  flex: 1;
+  overflow-y: auto;
+  touch-action: pan-y;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 16px;
+  padding: 10px 24px 30px;
+  align-content: start;
+}
+.sticker-slot {
+  aspect-ratio: 1;
+  border-radius: 28px;
+  border: 5px dashed #c9c2e6;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.55);
+}
+.sticker-slot.got {
+  border: 5px solid var(--line);
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.sticker-slot.new {
+  animation: pop-in 0.8s;
+}
+
+/* ---------- Carga inicial ---------- */
+.boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--accent);
+}
+.boot svg {
+  animation: bob 1.2s ease-in-out infinite;
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+  .sleepy-banner {
+    animation: none;
+    opacity: 1;
+  }
+}
