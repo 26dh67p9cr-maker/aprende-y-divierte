@@ -2,7 +2,7 @@
   "schema": 1,
   "app": {
     "version": "1.0.0",
-    "build": "6f7910d7f844"
+    "build": "92ba15992cdc"
   },
   "games": [
     {
@@ -39,12 +39,12 @@
         "colors",
         "fine_motor"
       ],
-      "size": 27556,
+      "size": 27599,
       "files": [
         {
           "path": "js/games/colorear/index.js",
-          "sha256": "1f7a213003420bceeeb5ade8dfc1adce7a332cbc8621dd9b77c562182a4aabe8",
-          "size": 18466
+          "sha256": "39a64f4a87f2293933d7217f2df881404a6f2712c01b0c346d267e9b100f7bf0",
+          "size": 18509
         },
         {
           "path": "js/games/colorear/pictures.js",

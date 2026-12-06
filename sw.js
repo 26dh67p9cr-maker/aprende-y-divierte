@@ -9,7 +9,7 @@
 //
 // BUILD y PRECACHE los escribe `node tools/build.mjs`. No se editan a mano.
 
-const BUILD = '6f7910d7f844';
+const BUILD = '92ba15992cdc';
 const SHELL_CACHE = `ayd-shell-${BUILD}`;
 const PRECACHE = [
 /*PRECACHE-START*/

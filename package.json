@@ -8,6 +8,8 @@
     "build": "node tools/build.mjs",
     "test": "node --test",
     "icons": "node tools/make-icons.mjs",
-    "servir": "node tools/servir.mjs 8080"
+    "servir": "node tools/servir.mjs 8080",
+    "e2e": "node tests/e2e/todo.mjs",
+    "imports": "node tools/revisar-imports.mjs"
   }
 }
