@@ -218,6 +218,79 @@
   transform: scale(0.94);
 }
 
+.co-extra-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 30px;
+  line-height: 1;
+  background: linear-gradient(145deg, #fff, #f0edff);
+  color: #5142a5;
+}
+.co-extra-tool small { font-size: 11px; font-weight: 900; }
+.co-color-preview {
+  display: block;
+  width: 16px;
+  height: 8px;
+  border-radius: 99px;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(36, 41, 83, .28);
+}
+.co-color-preview.rainbow {
+  background: conic-gradient(#ff4d6d, #ff922b, #ffd43b, #51cf66, #22b8cf, #4dabf7, #9775fa, #f06595, #ff4d6d);
+  animation: rainbow-turn 8s linear infinite;
+}
+.co .co-studio-panel {
+  z-index: 30;
+  background: linear-gradient(140deg, #f5f8ff 0%, #e8fff9 100%);
+}
+.co-studio-colors,
+.co-size-grid,
+.co-stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+  gap: 12px;
+  align-content: start;
+  padding: 8px 4px 20px;
+}
+.co-studio-swatch,
+.co-size-choice,
+.co-stamp-choice {
+  min-width: 80px;
+  min-height: 80px;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.co-studio-swatch {
+  display: grid;
+  place-items: center;
+  background: var(--swatch);
+  color: #fff;
+  border: 4px solid #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,.65);
+  font-size: clamp(11px, 1.7vmin, 15px);
+  font-weight: 900;
+  text-transform: capitalize;
+}
+.co-studio-swatch[aria-pressed="true"] { outline: 5px solid #3e347e; outline-offset: 2px; }
+.co-rainbow {
+  background: conic-gradient(#ff4d6d, #ff922b, #ffd43b, #51cf66, #22b8cf, #4dabf7, #9775fa, #f06595, #ff4d6d);
+  animation: rainbow-turn 8s linear infinite;
+}
+@keyframes rainbow-turn { to { filter: hue-rotate(360deg); } }
+.co-size-choice,
+.co-stamp-choice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.co-size-choice[aria-pressed="true"] { outline: 5px solid #7562d6; outline-offset: 2px; }
+.co-size-choice i { display: block; border-radius: 50%; background: linear-gradient(135deg, #f06595, #7562d6); }
+.co-size-choice span, .co-stamp-choice small { font-size: 14px; font-weight: 800; }
+.co-stamp-choice span { font-size: 38px; line-height: 1; }
+.co-panel-hint { margin: 0 0 18px; text-align: center; color: var(--ink-soft); font-size: clamp(16px, 2.2vmin, 22px); }
+@media (prefers-reduced-motion: reduce) {
+  .co-rainbow, .co-color-preview.rainbow { animation: none; }
+}
+
 .co-gallery {
   position: absolute;
   inset: 0;

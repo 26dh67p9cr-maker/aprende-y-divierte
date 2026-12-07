@@ -2,7 +2,7 @@
   "schema": 1,
   "app": {
     "version": "1.0.0",
-    "build": "efdb7b7f750c"
+    "build": "c25b8deae19f"
   },
   "games": [
     {
@@ -39,7 +39,7 @@
         "colors",
         "fine_motor"
       ],
-      "size": 1777687,
+      "size": 1784200,
       "files": [
         {
           "path": "assets/games/colorear/nuevos/amigo-azul-espacio.jpg",
@@ -123,8 +123,8 @@
         },
         {
           "path": "js/games/colorear/index.js",
-          "sha256": "94e9064c3f3df9f92d0f3b5729c4dab003ab8b24e7a7a1ea613d96b1166b2a3c",
-          "size": 22546
+          "sha256": "49aa749d21965c217e49b3c068e74767679ecb2d124d5cca2832dd971661b7de",
+          "size": 29059
         },
         {
           "path": "js/games/colorear/pictures.js",

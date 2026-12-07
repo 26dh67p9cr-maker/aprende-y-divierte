@@ -16,6 +16,7 @@
 
 ### Colorear
 
+- Se amplió el estudio con 16 tonos adicionales, trazo arcoíris degradado con muestra animada, cinco grosores por herramienta y sellos decorativos que se pueden deshacer y guardar.
 - Se incorporaron 16 plantillas raster para colorear, además de los nueve dibujos vectoriales.
 - Se añadió un selector con miniaturas y nombres para abrir cualquier dibujo directamente.
 - Se añadieron plumón, crayola, lápiz, pluma, acuarela y brillo, con anchuras y texturas distintas y sonidos propios.

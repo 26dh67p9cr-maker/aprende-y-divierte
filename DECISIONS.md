@@ -19,6 +19,8 @@
 - Los 25 dibujos se muestran en un selector directo; «Otro dibujo» conserva la selección aleatoria.
 - La vibración usa Navigator.vibrate de forma opcional y suave; los navegadores sin soporte continúan sin ella.
 - Se confirmó permiso para redistribuir las 16 plantillas suministradas por el dueño.
+- El grosor se conserva en cada trazo y los sellos son objetos locales del dibujo; así se mantienen al guardar, reabrir y generar miniaturas sin añadir recursos ni dependencias.
+- La opción arcoíris crea un degradado continuo por trazo y anima su muestra de color; se detiene con `prefers-reduced-motion`.
 
 ## Plan de aprendizaje local · 6 dic 2026
 
