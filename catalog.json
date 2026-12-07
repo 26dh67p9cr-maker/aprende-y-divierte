@@ -2,7 +2,7 @@
   "schema": 1,
   "app": {
     "version": "1.0.0",
-    "build": "7c6f43c14bac"
+    "build": "efdb7b7f750c"
   },
   "games": [
     {
@@ -39,17 +39,97 @@
         "colors",
         "fine_motor"
       ],
-      "size": 27599,
+      "size": 1777687,
       "files": [
         {
+          "path": "assets/games/colorear/nuevos/amigo-azul-espacio.jpg",
+          "sha256": "e258ce42ef8873bfac15a7b8a36fc650be5e7cdef5460758d29cfde28571116d",
+          "size": 112705
+        },
+        {
+          "path": "assets/games/colorear/nuevos/amigo-azul-helado.jpg",
+          "sha256": "fb8b674347e01b06a4362eca10ad41587cff273cda1b0ec55788ec861d48b0b3",
+          "size": 114134
+        },
+        {
+          "path": "assets/games/colorear/nuevos/amigos-hawai.jpg",
+          "sha256": "c599a694b49bba2d6af490531180ccabf48586ba836b3e101748485035445d78",
+          "size": 116408
+        },
+        {
+          "path": "assets/games/colorear/nuevos/gatita-flores.jpg",
+          "sha256": "15150f2b65b0dc2d06cc0e5b18fd96b78ed0646c706273f6668e0208ae8c62a9",
+          "size": 117767
+        },
+        {
+          "path": "assets/games/colorear/nuevos/gatitos-apilados.jpg",
+          "sha256": "09344dd180de240fa082a0816eac5f48fcbf648395f493582df964ac4d96a7b9",
+          "size": 81994
+        },
+        {
+          "path": "assets/games/colorear/nuevos/grupo-aventura.jpg",
+          "sha256": "f77b68a36c14672afeb796ae9263088d534e5e40d0110927b894c839452efc01",
+          "size": 123535
+        },
+        {
+          "path": "assets/games/colorear/nuevos/hada-flores.jpg",
+          "sha256": "7484e4ba53e2631f7accfd3a8e3835397daea19aeddb957509fcf008d88f82fc",
+          "size": 121401
+        },
+        {
+          "path": "assets/games/colorear/nuevos/helados-felices.jpg",
+          "sha256": "08e4764f4981bc15158bfde369ba81f286105cb481aa59376ed80b6e6d2334c1",
+          "size": 109046
+        },
+        {
+          "path": "assets/games/colorear/nuevos/heroina-estrellas.jpg",
+          "sha256": "1626eeac54b3bead72c123007d47de975a10da43edcf0c81a87428cd4ca525a1",
+          "size": 101072
+        },
+        {
+          "path": "assets/games/colorear/nuevos/heroina-fantasia.jpg",
+          "sha256": "9cb853e79904e490c8082e6f451afb047a320ab72845c138e22ffa45978dd5dc",
+          "size": 77379
+        },
+        {
+          "path": "assets/games/colorear/nuevos/mariposa-jardin.jpg",
+          "sha256": "ac0fc41b68a6b84cda95f835287f0f9283f9d8c409c38a5733c8e6b7a8e0912d",
+          "size": 44668
+        },
+        {
+          "path": "assets/games/colorear/nuevos/perrito-regalo.jpg",
+          "sha256": "8a3d7f1b0531ed5af6a12a8c72d01f83cfc712ace74caa4a5822263736af6ceb",
+          "size": 178447
+        },
+        {
+          "path": "assets/games/colorear/nuevos/princesa-fantasia.jpg",
+          "sha256": "8537071f96f8076975cbebd979557a696d4beb287caf2fd7fd25a5f5c724a624",
+          "size": 102449
+        },
+        {
+          "path": "assets/games/colorear/nuevos/ratoncita-flores.jpg",
+          "sha256": "7b0cb994a10c92074b3d9ebca6f619ea89d3f895ffdaf0df9bff4743ba96c0ad",
+          "size": 87082
+        },
+        {
+          "path": "assets/games/colorear/nuevos/unicornio-flores.jpg",
+          "sha256": "f433aabe5e23afe1691110c785d79dc1ce8f475caea3c6d0e1182775b8bd9118",
+          "size": 146903
+        },
+        {
+          "path": "assets/games/colorear/nuevos/unicornio-luna.jpg",
+          "sha256": "aa4dc87d9514ec740aec76d5ac21138b043134924084f39a09790aba5718cc21",
+          "size": 110087
+        },
+        {
           "path": "js/games/colorear/index.js",
-          "sha256": "39a64f4a87f2293933d7217f2df881404a6f2712c01b0c346d267e9b100f7bf0",
-          "size": 18509
+          "sha256": "94e9064c3f3df9f92d0f3b5729c4dab003ab8b24e7a7a1ea613d96b1166b2a3c",
+          "size": 22546
         },
         {
           "path": "js/games/colorear/pictures.js",
-          "sha256": "c27c8fc91ec6edffa06fa96c393b0ba53c1a62846f4c7363009903c2fb647741",
-          "size": 9090
+          "sha256": "221568dd6102a0aa95fafe4e7d0a9c52610cd64ba2c11713b778c4f0edd6120f",
+          "size": 10064
         }
       ]
     },
@@ -65,12 +145,12 @@
         "counting",
         "attention"
       ],
-      "size": 8599,
+      "size": 8705,
       "files": [
         {
           "path": "js/games/cuenta/index.js",
-          "sha256": "234cca77f97f83bd331bb3cf2beb2ff2c5a45c6638544967b69769fe292433dd",
-          "size": 8599
+          "sha256": "559bdcfaab9f8e0a17703899403c7666aa3a47b8308cce7b79dfa1e9ec99391b",
+          "size": 8705
         }
       ]
     },

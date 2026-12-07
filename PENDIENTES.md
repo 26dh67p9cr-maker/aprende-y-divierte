@@ -22,9 +22,9 @@ Prioridad: **A** = bloquea publicar/usar con confianza · **B** = importante · 
 
 ## 2. Verificación que NO se hizo (hacerla primero)
 
-- **A · Sonido.** Todas las pruebas corren con Chrome sin audio. Nadie ha **escuchado** las notas de los
-  lápices, la música generativa, `warn`/`bye` ni `oops`. Revisar volumen, que no haya clics, que no
-  suene a regaño, y que la música se apague sola a los 9 s sin actividad.
+- **A · Sonido.** Aún falta escuchar en Android/iPad el saludo instrumental, las burbujas por capas,
+  el maullido CC0, la bienvenida con voz local y los efectos anteriores. Revisar volumen, que no haya
+  clics ni sorpresas de volumen, que nada suene a regaño y que la música se apague tras 9 s sin actividad.
 - **A · Dispositivo real**: Android (Chrome) y iPad (Safari). Safari tiene reglas propias: `AudioContext`
   hasta el primer toque, `display: fullscreen` no se respeta en iOS (usa `standalone`), el
   service worker y la caché pueden purgarse tras días sin uso, `navigator.storage.persist()` no existe
@@ -120,3 +120,5 @@ Prioridad: **A** = bloquea publicar/usar con confianza · **B** = importante · 
 - Cómo dejar datos de ejemplo: panel → Uso → «Cargar datos de demostración» (52 sesiones, marcadas
   `demo:true` y removibles).
 - Un juego de ejemplo/plantilla listo: `tests/fixtures/juego-ejemplo/`.
+
+- **A · Colorear sensorial.** Escuchar en tablet los seis sonidos de materiales y revisar textura/contraste; probar vibración en Android. Safari de iPad no ofrece Navigator.vibrate según compatibilidad documentada; confirmar la respuesta en dispositivos reales.

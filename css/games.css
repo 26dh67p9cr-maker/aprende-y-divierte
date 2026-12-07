@@ -29,8 +29,8 @@
 
 /* ---------- Colorear ---------- */
 .co {
-  --pb: clamp(58px, 10.5vmin, 86px); /* lápiz */
-  --tb: clamp(66px, 11vmin, 84px); /* botón de herramienta */
+  --pb: clamp(80px, 10.5vmin, 92px); /* lápiz */
+  --tb: clamp(80px, 11vmin, 92px); /* botón de herramienta */
   position: absolute;
   inset: 0;
   display: grid;
@@ -232,8 +232,12 @@
   position: sticky;
   top: 0;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding-bottom: 8px;
 }
+.co-picker-title { margin: 0; color: var(--ink); font-size: clamp(22px, 4vmin, 34px); }
 .co-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 26vmin, 230px), 1fr));
@@ -257,6 +261,30 @@
   display: block;
   pointer-events: none;
 }
+.co-template-card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+  min-height: 190px;
+  padding: 8px;
+  border: 3px solid rgba(66, 68, 119, .12);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 7px 16px rgba(57, 69, 127, .11);
+  color: var(--ink);
+  font-size: clamp(15px, 2.4vmin, 21px);
+  font-weight: 800;
+}
+.co-template-card:active { transform: scale(.97); }
+.co-template-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #fff;
+  pointer-events: none;
+}
+.co-template-card span { padding: 0 4px 4px; }
 .co-empty {
   display: grid;
   place-items: center;
@@ -510,3 +538,49 @@
   25% { transform: translateX(-10px); }
   75% { transform: translateX(10px); }
 }
+
+/* Acabado visual compartido de los juegos: superficies suaves y menos contornos pesados. */
+.co-tool {
+  border: 1px solid rgba(66, 68, 119, .1);
+  border-radius: 22px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 7px 16px rgba(57, 69, 127, .11);
+}
+.co-tool.mode.on { background: #7562d6; color: #fff; }
+.co-board {
+  border: 0;
+  border-radius: 28px;
+  box-shadow: 0 12px 28px rgba(57, 69, 127, .13);
+}
+.co-pencil {
+  border: 4px solid rgba(255,255,255,.94);
+  box-shadow: 0 5px 12px rgba(57, 69, 127, .15), inset 0 0 0 1px rgba(44, 49, 90, .08);
+}
+.co-pencil.on { box-shadow: 0 0 0 4px #fff, 0 0 0 8px #7562d6, 0 7px 16px rgba(57, 69, 127, .16); }
+.bubble {
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--c) 35%, #fff), 0 10px 18px rgba(57, 69, 127, .12);
+}
+.fm-basket {
+  border: 4px dashed color-mix(in srgb, var(--c) 70%, #fff);
+  box-shadow: 0 8px 18px rgba(57, 69, 127, .07);
+}
+.fm-basket.filled { border-style: solid; }
+.fm-piece { filter: drop-shadow(0 8px 8px rgba(57, 69, 127, .15)); }
+.fm-piece.lift { filter: drop-shadow(0 14px 12px rgba(57, 69, 127, .2)); }
+.cu-badge {
+  border: 0;
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 8px 20px rgba(57, 69, 127, .12);
+}
+.cu-play {
+  border: 2px dashed rgba(84, 105, 155, .2);
+  background: rgba(255,255,255,.54);
+}
+.cu-item { filter: drop-shadow(0 8px 8px rgba(57, 69, 127, .13)); }
+.cu-choice { border: 1px solid rgba(66, 68, 119, .1); box-shadow: 0 7px 16px rgba(57, 69, 127, .1); }
+.cu-choice.right { background: #30b985; }
+/* Materiales de dibujo y plantillas verticales. */
+.co-material { display:flex; flex-direction:column; gap:0; padding:4px; }
+.co-material-icon { font-size:28px; line-height:1.05; }
+.co-material-name { font-size:11px; line-height:1.05; font-weight:800; }
+.co-template { object-fit:contain; background:#fff; pointer-events:none; }

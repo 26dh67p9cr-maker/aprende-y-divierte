@@ -9,8 +9,31 @@ import { t } from '../core/i18n.js';
 import { colorHex } from '../core/palette.js';
 import { createMascot, nameLetters } from '../core/mascot.js';
 import { makeDay } from '../core/limits.js';
+import { LEARNING_GOALS, selectedLearningGoals } from '../core/learning.js';
 import { createNewPin } from './gate.js';
 import { button, card, field, row, swatches, animalPicker, stepper } from './widgets.js';
+
+function goalsPicker(value, onChange) {
+  const selected = new Set(Array.isArray(value) ? value : []);
+  const grid = h('div', { class: 'learning-goals', role: 'group', 'aria-label': t('Metas de aprendizaje') });
+  for (const goal of LEARNING_GOALS) {
+    const active = selected.has(goal.id);
+    const choice = h('button', {
+      class: 'learning-goal' + (active ? ' selected' : ''),
+      type: 'button',
+      'aria-pressed': String(active),
+      onClick: () => {
+        if (selected.has(goal.id)) selected.delete(goal.id);
+        else selected.add(goal.id);
+        choice.classList.toggle('selected', selected.has(goal.id));
+        choice.setAttribute('aria-pressed', String(selected.has(goal.id)));
+        onChange([...selected]);
+      },
+    }, h('span', { class: 'learning-goal-icon', 'aria-hidden': 'true' }, goal.icon), h('span', {}, t(goal.label)));
+    grid.append(choice);
+  }
+  return grid;
+}
 
 /** Campos del perfil, reutilizados en Ajustes. onChange recibe el perfil completo. */
 export function profileEditor(profile, onChange) {
@@ -27,6 +50,7 @@ export function profileEditor(profile, onChange) {
     row(t('Fecha de nacimiento'), field('date', p.birth, (v) => upd('birth', v), { max: today, min: '2015-01-01', 'aria-label': t('Fecha de nacimiento') }), t('Sólo sirve para ajustar la edad recomendada de los juegos.')),
     row(t('Color favorito'), swatches(p.color, (c) => upd('color', c))),
     row(t('Animal favorito'), animalPicker(p.animal, (a) => upd('animal', a)), t('Es el primer dibujo que le sale para colorear.')),
+    row(t('Metas de aprendizaje'), goalsPicker(p.goals, (goals) => upd('goals', goals)), t('El menú prioriza juegos que practican estas habilidades. Puedes elegir varias y cambiarlas después.')),
   );
 }
 
@@ -79,15 +103,19 @@ export function runSetup() {
             row(t('Nombre o apodo'), field('text', profile.name, (v) => {
               profile.name = v.slice(0, 14);
               nextBtn.querySelector('button:last-child').disabled = !profile.name.trim();
-            }, { maxlength: 14, autocomplete: 'off', placeholder: t('Cómo le dicen'), 'aria-label': t('Nombre') }), t('Le hablaremos por su nombre con letras animadas, sin voz.')),
+            }, { maxlength: 14, autocomplete: 'off', placeholder: t('Cómo le dicen'), 'aria-label': t('Nombre') }), t('Podrá escuchar su nombre al inicio si activas la voz y el dispositivo tiene una voz local en español.')),
             row(t('Fecha de nacimiento'), field('date', profile.birth, (v) => (profile.birth = v), { max: today, min: '2015-01-01', 'aria-label': t('Fecha de nacimiento') }), t('Sólo para ajustar la edad recomendada de los juegos.')),
           );
         }
       } else if (step === 1) {
         body.append(
           card(
-            t('Sus gustos'),
-            h('div', { class: 'p-form' }, row(t('Color favorito'), swatches(profile.color, (c) => { profile.color = c; render(); })), row(t('Animal favorito'), animalPicker(profile.animal, (a) => (profile.animal = a)), t('Es el primer dibujo que le sale para colorear.'))),
+            t('Sus gustos y metas'),
+            h('div', { class: 'p-form' },
+              row(t('Color favorito'), swatches(profile.color, (c) => { profile.color = c; render(); })),
+              row(t('Animal favorito'), animalPicker(profile.animal, (a) => (profile.animal = a)), t('Es el primer dibujo que le sale para colorear.')),
+              row(t('¿Qué quiere descubrir?'), goalsPicker(profile.goals, (goals) => { profile.goals = goals; }), t('Elige las habilidades que quieren practicar jugando. No es examen y se puede cambiar después.')),
+            ),
             h('div', { class: 'setup-preview' }, nameLetters(profile.name, { accent: colorHex(profile.color) })),
           ),
           nav({ next: () => go(2) }),
@@ -114,6 +142,9 @@ export function runSetup() {
           card(
             t('¡Todo listo!'),
             h('div', { class: 'setup-preview' }, nameLetters(profile.name, { accent: colorHex(profile.color) })),
+            h('p', { class: 'p-note' }, selectedLearningGoals(profile.goals).length
+              ? t('Su aventura empieza con: {goals}. El plan se guarda sólo en esta tablet.', { goals: selectedLearningGoals(profile.goals).map((goal) => t(goal.label)).join(' · ') })
+              : t('Los juegos se acomodan por edad. Si quieren, luego pueden elegir metas desde el panel para papás. Todo se guarda sólo en esta tablet.')),
             h('p', { class: 'p-note' }, t('Para entrar al panel de papás: en la pantalla de juegos, mantengan presionado el candado de la esquina durante 3 segundos y escriban el PIN.')),
           ),
           nav({ next: finish, nextLabel: t('Empezar a jugar') }),

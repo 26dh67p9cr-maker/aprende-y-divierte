@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { validateCatalog } from '../js/core/updater.js';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
+const TEXT_EXTENSIONS = new Set(['.js', '.mjs', '.json', '.html', '.css', '.svg', '.txt', '.md']);
 
 function copia() {
   const tmp = mkdtempSync(join(tmpdir(), 'ayd-build-'));
@@ -25,8 +26,11 @@ test('el build genera un catálogo válido cuyas huellas coinciden con los archi
     assert.ok(cat.games.length >= 4, 'los cuatro juegos incluidos');
     for (const g of cat.games) {
       for (const f of g.files) {
-        const texto = readFileSync(join(dir, f.path), 'utf8').replace(/\r\n/g, '\n');
-        assert.equal(createHash('sha256').update(texto).digest('hex'), f.sha256, f.path);
+        const raw = readFileSync(join(dir, f.path));
+        const content = TEXT_EXTENSIONS.has(extname(f.path).toLowerCase())
+          ? Buffer.from(raw.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')
+          : raw;
+        assert.equal(createHash('sha256').update(content).digest('hex'), f.sha256, f.path);
       }
     }
   } finally {

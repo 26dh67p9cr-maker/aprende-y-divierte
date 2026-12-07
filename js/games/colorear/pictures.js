@@ -228,9 +228,19 @@ function carro() {
   };
 }
 
-export const PICTURES = [gato(), perro(), conejo(), pez(), mariposa(), casa(), flor(), carro(), estrella()].map((p) => {
+const ORIGINAL_PICTURES = [gato(), perro(), conejo(), pez(), mariposa(), casa(), flor(), carro(), estrella()].map((p) => {
   let n = 0;
   return { ...p, fills: p.fills.map((fl) => (fl.fixed ? fl : { ...fl, id: `${p.id}-${n++}` })), regions: p.fills.filter((fl) => !fl.fixed).length };
 });
 
+const NEW_DRAWINGS = [
+  ['amigo-azul-helado', 'Amigo azul con helado'], ['perrito-regalo', 'Perrito entre regalos'], ['hada-flores', 'Hada de flores'],
+  ['princesa-fantasia', 'Princesa fantástica'], ['grupo-aventura', 'Amigas de aventura'], ['heroina-fantasia', 'Heroína fantástica'],
+  ['heroina-estrellas', 'Heroína de estrellas'], ['amigo-azul-espacio', 'Amigo azul en el espacio'], ['ratoncita-flores', 'Ratoncita de flores'],
+  ['unicornio-luna', 'Unicornio bajo la luna'], ['mariposa-jardin', 'Mariposa en el jardín'], ['helados-felices', 'Helados felices'],
+  ['gatitos-apilados', 'Torre de gatitos'], ['unicornio-flores', 'Unicornio de flores'], ['gatita-flores', 'Gatita entre flores'],
+  ['amigos-hawai', 'Amigos de la isla'],
+].map(([id, name]) => ({ id, name, image: new URL(`../../../assets/games/colorear/nuevos/${id}.jpg`, import.meta.url).href, fills: [], lines: [], regions: 0 }));
+
+export const PICTURES = [...ORIGINAL_PICTURES, ...NEW_DRAWINGS];
 export const pictureById = (id) => PICTURES.find((p) => p.id === id) || PICTURES[0];

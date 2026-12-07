@@ -10,8 +10,11 @@ let master;
 let musicBus;
 let sfxBus;
 let noiseBuf = null;
+let catBuffer = null;
 const vols = { master: 0.8, music: 0.5, sfx: 0.9, musicOn: true };
 let muted = false;
+let voiceOn = true;
+let hapticsOn = true;
 
 function ensure() {
   if (ctx) return ctx;
@@ -106,6 +109,37 @@ function noise({ when = 0, dur = 0.2, gain = 0.12, freq = 1800 } = {}) {
   s.stop(t0 + dur + 0.05);
 }
 
+async function loadLocalSounds() {
+  if (!ensure() || catBuffer) return;
+  try {
+    const response = await fetch(new URL('../../assets/audio/maullido-gata.ogg', import.meta.url));
+    if (!response.ok) return;
+    catBuffer = await ctx.decodeAudioData(await response.arrayBuffer());
+  } catch {
+    // Si el formato o el dispositivo no lo admiten, los demás sonidos siguen funcionando.
+  }
+}
+
+function speakWelcome(name = '') {
+  if (!voiceOn || muted || vols.master * vols.sfx <= 0) return;
+  const synth = window.speechSynthesis;
+  const Utterance = window.SpeechSynthesisUtterance;
+  if (!synth || !Utterance) return;
+  const voices = synth.getVoices().filter((v) => v.localService && /^es(?:-|$)/i.test(v.lang));
+  const voice = voices.find((v) => /^es-mx$/i.test(v.lang)) || voices.find((v) => /^es/i.test(v.lang));
+  if (!voice) return;
+  synth.cancel();
+  const cleanName = String(name || '').trim().slice(0, 14);
+  const phrase = cleanName ? '¡Hola, ' + cleanName + '! ¿Jugamos?' : '¡Hola! ¿Jugamos?';
+  const utterance = new Utterance(phrase);
+  utterance.voice = voice;
+  utterance.lang = voice.lang;
+  utterance.rate = 0.94;
+  utterance.pitch = 1.08;
+  utterance.volume = Math.min(1, vols.master * vols.sfx);
+  synth.speak(utterance);
+}
+
 // ---------- Música generativa ----------
 const CHORDS = [[0, 2, 3], [4, 5, 7], [2, 3, 5], [3, 5, 6]]; // acordes con las notas de la escala
 const EIGHTH = 0.34; // segundos por corchea (~88 bpm)
@@ -171,13 +205,16 @@ export const audio = {
     ensure();
     if (ctx && ctx.state !== 'running') ctx.resume?.();
   },
-  set({ master: m, music: mu, sfx, musicOn, muted: mt } = {}) {
+  set({ master: m, music: mu, sfx, musicOn, muted: mt, voiceOn: vo, hapticsOn: ho } = {}) {
     if (m != null) vols.master = m;
     if (mu != null) vols.music = mu;
     if (sfx != null) vols.sfx = sfx;
     if (musicOn != null) vols.musicOn = musicOn;
     if (mt != null) muted = mt;
+    if (vo != null) voiceOn = vo;
+    if (ho != null) hapticsOn = ho;
     apply();
+    if (muted || !voiceOn) window.speechSynthesis?.cancel();
     if (muted || !vols.musicOn) music.stop(0.3);
   },
   get muted() {
@@ -186,6 +223,50 @@ export const audio = {
   toggleMute() {
     this.set({ muted: !muted });
     return muted;
+  },
+  loadAssets() {
+    return loadLocalSounds();
+  },
+  /** Saludo instrumental breve, sólo se invoca después de un toque. */
+  intro() {
+    if (!ensure() || muted) return;
+    blip(470, 720, { dur: 0.2, gain: 0.12 });
+    bell(SCALE[4], { when: 0.06, dur: 0.65, gain: 0.2 });
+    bell(SCALE[7], { when: 0.18, dur: 0.72, gain: 0.19 });
+    bell(SCALE[9], { when: 0.31, dur: 0.82, gain: 0.18 });
+    bell(SCALE[9] * 2, { when: 0.4, dur: 1.05, gain: 0.08 });
+  },
+  /** Efectos breves distintos para cada material de dibujo. */
+  tool(kind) {
+    if (!ensure() || muted) return;
+    if (kind === 'marker') { noise({ dur: 0.11, gain: 0.07, freq: 1500 }); blip(420, 540, { dur: 0.12, gain: 0.1 }); }
+    else if (kind === 'crayon') { noise({ dur: 0.14, gain: 0.1, freq: 900 }); noise({ when: 0.08, dur: 0.1, gain: 0.06, freq: 1300 }); }
+    else if (kind === 'pencil') blip(980, 1420, { dur: 0.085, gain: 0.11, type: 'triangle' });
+    else if (kind === 'pen') blip(1350, 610, { dur: 0.07, gain: 0.1 });
+    else if (kind === 'watercolor') { noise({ dur: 0.18, gain: 0.09, freq: 620 }); bell(SCALE[5], { when: 0.06, dur: 0.55, gain: 0.08 }); }
+    else if (kind === 'glitter') { bell(SCALE[9], { dur: 0.55, gain: 0.16 }); bell(SCALE[7] * 2, { when: 0.07, dur: 0.7, gain: 0.11 }); }
+  },
+  /** Vibración leve sólo donde el navegador ofrece Navigator.vibrate. */
+  haptic(kind = 'tap') {
+    if (!hapticsOn || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    const pattern = { plumon: 8, crayola: 13, lapiz: 5, pluma: 4, acuarela: 16, brillo: [6, 18, 6], tap: 7, fill: 9 }[kind] || 6;
+    try { navigator.vibrate(pattern); } catch {}
+  },
+  /** Usa sólo voces españolas locales disponibles en el dispositivo. */
+  sayWelcome(name) {
+    speakWelcome(name);
+  },
+  /** Maullido CC0 precargado al arrancar, mezclado con el volumen de efectos. */
+  meow({ when = 0 } = {}) {
+    if (!ensure() || !catBuffer || muted) return;
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = catBuffer;
+    source.playbackRate.value = 0.97 + Math.random() * 0.06;
+    gain.gain.value = 0.48;
+    source.connect(gain);
+    gain.connect(sfxBus);
+    source.start(ctx.currentTime + when);
   },
 
   /** Nota de la escala (0..9). Cada color tiene la suya. */
@@ -199,9 +280,11 @@ export const audio = {
   },
   pop(size01 = 0.5) {
     if (!ensure()) return;
-    const f = 900 - size01 * 500;
-    blip(f, f * 0.35, { dur: 0.16, gain: 0.22 });
-    noise({ dur: 0.08, gain: 0.07, freq: 2600 });
+    const f = 650 - size01 * 210;
+    blip(f, f * 0.46, { dur: 0.15, gain: 0.22, type: 'sine' });
+    blip(f * 0.56, f * 1.32, { when: 0.035, dur: 0.22, gain: 0.12, type: 'triangle' });
+    noise({ when: 0.015, dur: 0.09, gain: 0.055, freq: 2300 - size01 * 500 });
+    bell(SCALE[7 + Math.round((1 - size01) * 2)], { when: 0.065, dur: 0.65, gain: 0.12 });
   },
   good() {
     if (!ensure()) return;

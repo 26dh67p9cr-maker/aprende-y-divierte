@@ -41,27 +41,13 @@ export function icon(name, size = 40) {
 // Ilustraciones de las tarjetas del menú (100 x 100, a todo color).
 export const GAME_ICONS = {
   colorear:
-    '<svg viewBox="0 0 100 100"><rect x="10" y="12" width="80" height="76" rx="20" fill="#fff" stroke="#2b2350" stroke-width="5"/>' +
-    '<circle cx="34" cy="38" r="11" fill="#ff3b4e"/><circle cx="62" cy="34" r="11" fill="#ffd91a"/>' +
-    '<circle cx="30" cy="66" r="11" fill="#35a7ff"/><circle cx="60" cy="64" r="11" fill="#3fcf4f"/>' +
-    '<path d="M72 80 88 48l8 5-16 32z" fill="#ff8a1f" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/></svg>',
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M21 18q0-7 7-7h44l14 14v55q0 7-7 7H28q-7 0-7-7z" fill="#fff" stroke="#424477" stroke-width="3.5" stroke-linejoin="round"/><path d="M71 11v17h15" fill="#e8edff" stroke="#424477" stroke-width="3.5" stroke-linejoin="round"/><circle cx="39" cy="43" r="9" fill="#ff6b70"/><circle cx="65" cy="43" r="9" fill="#ffc84a"/><circle cx="39" cy="66" r="9" fill="#53b8f5"/><circle cx="65" cy="66" r="9" fill="#50c997"/><path d="m70 83 17-35q2-4 5-2l4 2q3 2 1 5L79 88l-10 5z" fill="#ff906e" stroke="#424477" stroke-width="3.5" stroke-linejoin="round"/><path d="m70 83 9 5-10 5z" fill="#f5d1a7"/></svg>',
   burbujas:
-    '<svg viewBox="0 0 100 100"><circle cx="36" cy="60" r="28" fill="#aee4ff" stroke="#2b2350" stroke-width="5"/>' +
-    '<circle cx="70" cy="34" r="19" fill="#ffc6e8" stroke="#2b2350" stroke-width="5"/>' +
-    '<circle cx="76" cy="76" r="12" fill="#fff0a0" stroke="#2b2350" stroke-width="5"/>' +
-    '<path d="M24 50a14 14 0 0 1 10-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>',
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="39" cy="58" r="28" fill="#8edcff" stroke="#fff" stroke-width="5"/><circle cx="39" cy="58" r="28" fill="none" stroke="#489fcf" stroke-width="2.5"/><path d="M23 48q4-10 14-11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="69" cy="31" r="17" fill="#ffb8dc" stroke="#fff" stroke-width="4"/><circle cx="69" cy="31" r="17" fill="none" stroke="#dc81b2" stroke-width="2.5"/><path d="M61 24q3-5 8-5" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="76" cy="74" r="12" fill="#ffe18b" stroke="#fff" stroke-width="4"/><path d="m17 22 3-7 3 7 7 3-7 3-3 7-3-7-7-3zM84 48l2-5 2 5 5 2-5 2-2 5-2-5-5-2z" fill="#fff"/></svg>',
   formas:
-    '<svg viewBox="0 0 100 100"><path d="M30 12 52 50H8z" fill="#ff8a1f" stroke="#2b2350" stroke-width="5" stroke-linejoin="round"/>' +
-    '<rect x="54" y="14" width="34" height="34" rx="6" fill="#35a7ff" stroke="#2b2350" stroke-width="5"/>' +
-    '<circle cx="30" cy="74" r="19" fill="#3fcf4f" stroke="#2b2350" stroke-width="5"/>' +
-    '<path d="m72 58 5.5 11.5 12.5 1.5-9 8.5 2.3 12.5L72 85.5 60.7 92l2.3-12.5-9-8.5 12.5-1.5z" fill="#ffd91a" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/></svg>',
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="m28 13 23 39H5z" fill="#ff956f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="m28 13 23 39H5z" fill="none" stroke="#e8785b" stroke-width="2.5" stroke-linejoin="round"/><rect x="55" y="13" width="34" height="34" rx="10" fill="#72c7f5" stroke="#fff" stroke-width="4"/><rect x="55" y="13" width="34" height="34" rx="10" fill="none" stroke="#499bcc" stroke-width="2.5"/><circle cx="29" cy="76" r="18" fill="#68d0a1" stroke="#fff" stroke-width="4"/><circle cx="29" cy="76" r="18" fill="none" stroke="#42ae7e" stroke-width="2.5"/><path d="m72 58 5 10 11 1.5-8 7.5 2 11-10-5.5-10 5.5 2-11-8-7.5 11-1.5z" fill="#ffd15c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>',
   cuenta:
-    '<svg viewBox="0 0 100 100"><path d="M18 40 14 12l22 14zM82 40 86 12 64 26z" fill="#fff" stroke="#2b2350" stroke-width="5" stroke-linejoin="round"/>' +
-    '<ellipse cx="50" cy="50" rx="38" ry="32" fill="#fff" stroke="#2b2350" stroke-width="5"/>' +
-    '<circle cx="36" cy="46" r="5" fill="#2b2350"/><circle cx="64" cy="46" r="5" fill="#2b2350"/>' +
-    '<path d="m46 56h8l-4 5z" fill="#ff5fb7"/>' +
-    '<circle cx="30" cy="86" r="7" fill="#ff3b4e"/><circle cx="50" cy="86" r="7" fill="#ffd91a"/><circle cx="70" cy="86" r="7" fill="#35a7ff"/></svg>',
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M23 39 18 12l25 20M77 39l5-27-25 20" fill="#f9d8b8" stroke="#424477" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 28 24 18l11 9M73 28l3-10-11 9" fill="#f5a6a6"/><path d="M50 22c-20 0-34 14-34 34 0 20 14 31 34 31s34-11 34-31c0-20-14-34-34-34" fill="#fff4df" stroke="#424477" stroke-width="3.5"/><path d="M23 48q3-17 18-21M77 48Q74 31 59 27" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><ellipse cx="39" cy="53" rx="4" ry="5.5" fill="#424477"/><ellipse cx="61" cy="53" rx="4" ry="5.5" fill="#424477"/><circle cx="40" cy="51" r="1.5" fill="#fff"/><circle cx="62" cy="51" r="1.5" fill="#fff"/><path d="m46 61 4-3 4 3-4 4z" fill="#f07e9e"/><path d="M50 65q-5 7-10 2M50 65q5 7 10 2" fill="none" stroke="#424477" stroke-width="2.5" stroke-linecap="round"/><circle cx="29" cy="64" r="5" fill="#ffb0ad" opacity=".7"/><circle cx="71" cy="64" r="5" fill="#ffb0ad" opacity=".7"/><circle cx="37" cy="91" r="6" fill="#ff777d"/><circle cx="50" cy="93" r="6" fill="#ffc84a"/><circle cx="63" cy="91" r="6" fill="#56baf0"/></svg>',
   generico:
-    '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#ffd91a" stroke="#2b2350" stroke-width="5"/>' +
-    '<path d="m50 28 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ff8a1f" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/></svg>',
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" fill="#ffe08a"/><path d="m50 25 8 17 19 3-14 13 3 19-16-9-17 9 4-19-14-13 19-3z" fill="#ff956f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>',
 };

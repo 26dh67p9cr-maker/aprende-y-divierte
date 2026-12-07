@@ -14,8 +14,8 @@ const DB_NAME = 'aprende-y-divierte';
 const DB_VERSION = 1;
 
 export const DEFAULTS = {
-  profile: { name: '', birth: '', color: 'naranja', animal: 'gato', setupDone: false },
-  settings: { master: 0.8, music: 0.5, sfx: 0.9, musicOn: true, muted: false, lang: 'es-MX' },
+  profile: { name: '', birth: '', color: 'naranja', animal: 'gato', goals: [], setupDone: false },
+  settings: { master: 0.8, music: 0.5, sfx: 0.9, musicOn: true, muted: false, voiceOn: true, hapticsOn: true, lang: 'es-MX' },
   limits: DEFAULT_LIMITS,
   games: { enabled: {}, installed: {} },
   usage: {},

@@ -132,6 +132,7 @@ export async function start(root, session) {
                 btns.forEach((b) => (b.disabled = true));
                 ev.currentTarget.classList.add('right');
                 audio.good();
+                audio.meow({ when: 0.16 });
                 session.result({ task: 'count', skills: ['counting'], ok: true, attempts, reactionMs: Math.round(performance.now() - shownAt), n });
                 session.report({ ok: true, attempts });
                 session.mood(cat, 'cheer', 1800);
@@ -157,6 +158,7 @@ export async function start(root, session) {
                   if (!alive(tok)) return;
                   btns.find((b) => b.getAttribute('aria-label') === String(n))?.classList.add('right');
                   audio.good();
+                  audio.meow({ when: 0.16 });
                   later(round, 1800);
                 }
               }
@@ -172,6 +174,7 @@ export async function start(root, session) {
   }
 
   round();
+  audio.meow();
 
   return {
     destroy() {

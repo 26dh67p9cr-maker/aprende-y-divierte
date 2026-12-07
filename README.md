@@ -4,15 +4,15 @@ Juegos para niñas y niños de **2 a 5 años**, en una página web que se instal
 y **funciona sin internet**. Sin anuncios, sin compras, sin cuentas, sin rastreadores y sin enlaces
 externos. Todo lo que se guarda (perfil, tiempo de uso, dibujos, resultados) vive **sólo en la tablet**.
 
-- **Colorear** — nueve dibujos, diez lápices que suenan, modo Rellenar y modo Libre, galería.
+- **Colorear** — 25 dibujos, plumón, crayola, lápiz, pluma, acuarela y brillo, modo Rellenar y modo Libre.
 - **Burbujas** — burbujas que suben y suenan al reventar.
 - **Formas y colores** — arrastrar cada pieza a su silueta o a la canasta de su color.
 - **Cuenta con el gato** — contar de 1 a 5 y elegir cuántos hay.
 - **Panel para papás** (candado + PIN) — límites de pantalla, uso, evaluación por habilidad, juegos
   y actualizaciones.
 
-La app le habla a la niña **por su nombre con animaciones** (letras de colores que brincan y una
-mascota), sin voz. Sólo pide datos generales: nombre o apodo, fecha de nacimiento y gustos.
+La app saluda a la niña **por su nombre** con letras de colores, una mascota y una voz local opcional
+(si el dispositivo tiene una voz en español instalada). Sólo pide datos generales: nombre o apodo, fecha de nacimiento, gustos y metas de aprendizaje elegidas por la familia.
 
 No es una herramienta médica ni educativa certificada: los niveles y consejos del panel son
 orientativos y no sustituyen la opinión de una especialista.
@@ -22,7 +22,8 @@ orientativos y no sustituyen la opinión de una especialista.
 ## Cómo está hecha
 
 HTML, CSS y JavaScript **sin frameworks, sin dependencias y sin paso de compilación**. El sitio se
-sirve tal cual. Los sonidos se sintetizan con Web Audio (no hay archivos de audio).
+sirve tal cual. Los efectos se sintetizan con Web Audio; incluye un maullido CC0 local y opcionalmente usa
+una voz española instalada en el dispositivo. Los sonidos quedan disponibles sin conexión.
 
 ```
 index.html            página única (con política de seguridad: sólo archivos del propio sitio)
@@ -71,7 +72,8 @@ En Chrome: ⋮ → *Instalar aplicación*. Para ver la app como la ve una niña,
 dispositivo de las herramientas de desarrollo y activa «Sin conexión» en *Network*.
 
 La primera vez aparece un **asistente para papás**: nombre, fecha de nacimiento, color y animal
-favoritos, PIN de 4 dígitos y límite diario (por defecto 30 min).
+favoritos, metas de aprendizaje, PIN de 4 dígitos y límite diario (por defecto 30 min). El menú
+prioriza los juegos que coinciden con las metas y la edad recomendada; todo el plan queda en la tablet.
 
 **Para abrir el panel de papás:** en el menú de juegos, mantén presionado el **candado** de la esquina
 inferior derecha **3 segundos** y escribe el PIN. En **Uso → Cargar datos de demostración** se llenan
@@ -181,7 +183,7 @@ Pensada para COPPA (EE. UU.) y la LFPDPPP (México) **desde el diseño**:
 
 - Sin cuentas, anuncios, compras, analítica externa ni rastreadores.
 - Sin cámara, micrófono, ubicación ni contactos.
-- Sólo se guardan: nombre o apodo, fecha de nacimiento (para recomendar la edad) y gustos.
+- Sólo se guardan: nombre o apodo, fecha de nacimiento (para recomendar la edad), gustos y metas que eligió la familia.
 - La red se usa **únicamente** para pedirle al propio sitio `catalog.json` y los archivos de los
   juegos. La política de seguridad (`index.html`) bloquea cualquier otro destino.
 - Se puede **exportar** (JSON o CSV) y **borrar todo** desde la pestaña *Uso*.

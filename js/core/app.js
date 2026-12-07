@@ -8,6 +8,7 @@ import { loadLang, t } from './i18n.js';
 import { audio } from './audio.js';
 import { telemetry } from './telemetry.js';
 import { rt, initRuntime, persistNow, profile, accent, age } from './runtime.js';
+import { prioritizeGames, selectedLearningGoals } from './learning.js';
 import { getGame, visibleGames, loadInstalled, gameIcon } from './games.js';
 import { createMascot, mascotMood, nameLetters } from './mascot.js';
 import { celebrate } from './celebrate.js';
@@ -18,6 +19,7 @@ import { lockButton } from '../parent/gate.js';
 
 const app = document.getElementById('app');
 const IDLE_MS = 120_000; // sin tocar la pantalla 2 minutos: deja de contar el tiempo
+let welcomePlayed = false;
 
 const ui = { mode: 'boot', screen: null, game: null, instance: null, cleanup: [], pre: [], banner: null, warnUntil: 0 };
 let lastInput = performance.now();
@@ -34,7 +36,7 @@ function setScreen(el, mode) {
 
 function applyAudio() {
   const s = storage.get('settings');
-  audio.set({ master: s.master, music: s.music, sfx: s.sfx, musicOn: s.musicOn, muted: s.muted });
+  audio.set({ master: s.master, music: s.music, sfx: s.sfx, musicOn: s.musicOn, muted: s.muted, voiceOn: s.voiceOn, hapticsOn: s.hapticsOn });
 }
 
 function starsMeter({ compact = false } = {}) {
@@ -63,10 +65,19 @@ function showHome() {
   const acc = accent();
   const mascot = createMascot({ accent: acc, size: 124 });
   mascotMood(mascot, 'waving', 2600);
-  const games = visibleGames(age());
+  const childAge = age();
+  const selectedGoals = selectedLearningGoals(prof.goals);
+  const games = prioritizeGames(visibleGames(childAge), prof.goals, childAge);
+  const recommendedId = games.find((game) => rt.engine.status(game.id).ok)?.id || games[0]?.id;
 
   // 4 juegos se ven mejor en 2 x 2 que en 3 + 1: las columnas dependen de cuántos hay.
   const grid = h('div', { class: 'home-grid', style: { '--cols': games.length <= 4 ? 2 : games.length <= 6 ? 3 : 4 } });
+  const gameCopy = {
+    colorear: t('Pinta, combina y crea'),
+    burbujas: t('¡Tócalas y hazlas volar!'),
+    formas: t('Encuentra dónde va cada forma'),
+    cuenta: t('Cuenta con nuestro gatito'),
+  };
   games.forEach((g, i) => {
     const status = rt.engine.status(g.id);
     const resting = !status.ok;
@@ -74,8 +85,10 @@ function showHome() {
       'button',
       { class: `game-card tint-${i % 5}` + (resting ? ' resting' : ''), type: 'button', style: { '--i': i }, 'aria-label': g.name, 'data-game': g.id },
       h('div', { class: 'gi' }, gameIcon(g)),
+      h('span', { class: 'game-card-copy' }, g.id === recommendedId ? h('span', { class: 'game-plan-tag' }, t('Tu aventura recomendada')) : null, h('strong', {}, g.name), h('small', {}, resting ? t('Volvemos a jugar pronto') : (gameCopy[g.id] || t('¡Vamos a jugar!')))),
+      h('span', { class: 'game-play', html: icon('play', 22), 'aria-hidden': 'true' }),
       resting ? h('span', { class: 'zz', html: icon('moon', 36) }) : null,
-      );
+    );
     card.addEventListener('click', () => {
       if (resting) {
         audio.oops();
@@ -91,12 +104,27 @@ function showHome() {
   const screen = h(
     'div',
     { class: 'screen home' },
-    h('div', { class: 'home-head' }, h('div', { class: 'hello' }, mascot, nameLetters(prof.name, { accent: acc })), starsMeter()),
+    h('div', { class: 'home-head' },
+      h('div', { class: 'hello' }, mascot, h('div', { class: 'home-greeting' }, h('span', {}, t('¡Hola!')), nameLetters(prof.name, { accent: acc }))),
+      h('div', { class: 'home-copy' }, h('h1', {}, t('¿Qué aventura elegimos?')), h('p', {}, selectedGoals.length
+        ? t('Hoy exploramos {goal}; el primer juego sigue sus metas.', { goal: t(selectedGoals[0].label) })
+        : t('Juegos recomendados para su edad. Elige la aventura que más te llame.'))),
+      starsMeter(),
+    ),
     grid,
-    h('button', { class: 'btn round album-btn', type: 'button', 'aria-label': t('Mis pegatinas'), onClick: () => { audio.tap(); showAlbum(); } }, svgEl(icon('book', 40))),
+    h('button', { class: 'btn album-btn', type: 'button', 'aria-label': t('Mis pegatinas'), onClick: () => { audio.tap(); showAlbum(); } }, svgEl(icon('book', 34)), h('span', {}, t('Mis pegatinas'))),
     lockButton({ onOpen: openPanel }),
   );
   setScreen(screen, 'home');
+  const welcomeOnFirstTouch = (e) => {
+    if (welcomePlayed || e.target.closest?.('.corner-btn')) return;
+    welcomePlayed = true;
+    screen.removeEventListener('pointerdown', welcomeOnFirstTouch);
+    if (prof.animal === 'gato') audio.meow({ when: 0.04 });
+    audio.intro();
+    audio.sayWelcome(prof.name);
+  };
+  screen.addEventListener('pointerdown', welcomeOnFirstTouch, { passive: true });
   rt.engine.setGame(null);
   // la mascota saluda de nuevo de vez en cuando
   const timer = setInterval(() => mascotMood(mascot, 'waving', 2200), 14000);
@@ -359,6 +387,7 @@ async function boot() {
   await storage.init();
   await loadLang(storage.get('settings').lang);
   applyAudio();
+  await audio.loadAssets();
   initRuntime({
     onWarn: () => {
       audio.warn();

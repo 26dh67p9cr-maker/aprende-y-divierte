@@ -25,7 +25,7 @@ export async function render(ctx) {
   const s = storage.get('settings');
   const apply = () => {
     storage.save('settings');
-    audio.set({ master: s.master, music: s.music, sfx: s.sfx, musicOn: s.musicOn, muted: s.muted });
+    audio.set({ master: s.master, music: s.music, sfx: s.sfx, musicOn: s.musicOn, muted: s.muted, voiceOn: s.voiceOn, hapticsOn: s.hapticsOn });
   };
   const out = h('div', { class: 'p-stack' });
 
@@ -37,6 +37,10 @@ export async function render(ctx) {
       row(t('Volumen de la música'), slider(s.music, (v) => { s.music = v; apply(); }, t('Volumen de la música'))),
       row(t('Volumen de efectos'), slider(s.sfx, (v) => { s.sfx = v; apply(); }, t('Volumen de efectos'))),
       row(t('Silenciar todo'), toggle(s.muted, (v) => { s.muted = v; apply(); }, t('Silenciar todo'))),
+      row(t('Voz de bienvenida'), toggle(s.voiceOn, (v) => { s.voiceOn = v; apply(); }, t('Voz de bienvenida')), t('Usa una voz local en español, si el dispositivo tiene una instalada.')),
+      row(t('Vibración al pintar'), toggle(s.hapticsOn, (v) => { s.hapticsOn = v; apply(); }, t('Vibración al pintar')), t('Respuesta suave si el navegador y la tablet lo permiten.')),
+      button(t('Probar vibración'), () => audio.haptic('tap')),
+      button(t('Probar bienvenida'), () => { audio.intro(); audio.sayWelcome(storage.get('profile').name); }),
     ),
   );
 

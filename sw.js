@@ -9,11 +9,28 @@
 //
 // BUILD y PRECACHE los escribe `node tools/build.mjs`. No se editan a mano.
 
-const BUILD = '7c6f43c14bac';
+const BUILD = 'efdb7b7f750c';
 const SHELL_CACHE = `ayd-shell-${BUILD}`;
 const PRECACHE = [
 /*PRECACHE-START*/
   './',
+  './assets/audio/maullido-gata.ogg',
+  './assets/games/colorear/nuevos/amigo-azul-espacio.jpg',
+  './assets/games/colorear/nuevos/amigo-azul-helado.jpg',
+  './assets/games/colorear/nuevos/amigos-hawai.jpg',
+  './assets/games/colorear/nuevos/gatita-flores.jpg',
+  './assets/games/colorear/nuevos/gatitos-apilados.jpg',
+  './assets/games/colorear/nuevos/grupo-aventura.jpg',
+  './assets/games/colorear/nuevos/hada-flores.jpg',
+  './assets/games/colorear/nuevos/helados-felices.jpg',
+  './assets/games/colorear/nuevos/heroina-estrellas.jpg',
+  './assets/games/colorear/nuevos/heroina-fantasia.jpg',
+  './assets/games/colorear/nuevos/mariposa-jardin.jpg',
+  './assets/games/colorear/nuevos/perrito-regalo.jpg',
+  './assets/games/colorear/nuevos/princesa-fantasia.jpg',
+  './assets/games/colorear/nuevos/ratoncita-flores.jpg',
+  './assets/games/colorear/nuevos/unicornio-flores.jpg',
+  './assets/games/colorear/nuevos/unicornio-luna.jpg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',
@@ -30,6 +47,7 @@ const PRECACHE = [
   './js/core/hash.js',
   './js/core/i18n.js',
   './js/core/icons.js',
+  './js/core/learning.js',
   './js/core/limits.js',
   './js/core/mascot.js',
   './js/core/palette.js',
