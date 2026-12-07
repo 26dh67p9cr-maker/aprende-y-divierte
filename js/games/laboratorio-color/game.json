@@ -1,0 +1,10 @@
+{
+  "id": "laboratorio-color",
+  "name": "Laboratorio de color",
+  "version": "1.0.0",
+  "bundled": true,
+  "description": "Explora mezclas, familias cálidas y frías, y tonos claros y oscuros.",
+  "minAge": 3,
+  "maxAge": 5,
+  "skills": ["colors", "attention", "creativity"]
+}

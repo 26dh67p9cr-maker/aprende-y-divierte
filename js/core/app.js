@@ -70,13 +70,15 @@ function showHome() {
   const games = prioritizeGames(visibleGames(childAge), prof.goals, childAge);
   const recommendedId = games.find((game) => rt.engine.status(game.id).ok)?.id || games[0]?.id;
 
-  // 4 juegos se ven mejor en 2 x 2 que en 3 + 1: las columnas dependen de cuántos hay.
+  // Hasta cuatro juegos usan dos columnas; cinco o seis aprovechan tres en tablet.
   const grid = h('div', { class: 'home-grid', style: { '--cols': games.length <= 4 ? 2 : games.length <= 6 ? 3 : 4 } });
   const gameCopy = {
     colorear: t('Pinta, combina y crea'),
     burbujas: t('¡Tócalas y hazlas volar!'),
     formas: t('Encuentra dónde va cada forma'),
     cuenta: t('Cuenta con nuestro gatito'),
+    'geometria-composicion': t('Construye un dibujo con formas'),
+    'laboratorio-color': t('Mezcla y descubre colores'),
   };
   games.forEach((g, i) => {
     const status = rt.engine.status(g.id);

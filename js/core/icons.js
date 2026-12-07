@@ -5,6 +5,7 @@ const P = {
   next: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
   back: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
   undo: '<path d="m9 14-5-5 5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
   trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
   save: '<path d="M5 3h12l3 3v15H5z"/><path d="M8 3v6h8V3"/><path d="M8 21v-7h8v7"/>',
   soundOn: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a8 8 0 0 1 0 11"/>',
@@ -48,6 +49,10 @@ export const GAME_ICONS = {
     '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="m28 13 23 39H5z" fill="#ff956f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="m28 13 23 39H5z" fill="none" stroke="#e8785b" stroke-width="2.5" stroke-linejoin="round"/><rect x="55" y="13" width="34" height="34" rx="10" fill="#72c7f5" stroke="#fff" stroke-width="4"/><rect x="55" y="13" width="34" height="34" rx="10" fill="none" stroke="#499bcc" stroke-width="2.5"/><circle cx="29" cy="76" r="18" fill="#68d0a1" stroke="#fff" stroke-width="4"/><circle cx="29" cy="76" r="18" fill="none" stroke="#42ae7e" stroke-width="2.5"/><path d="m72 58 5 10 11 1.5-8 7.5 2 11-10-5.5-10 5.5 2-11-8-7.5 11-1.5z" fill="#ffd15c" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>',
   cuenta:
     '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M23 39 18 12l25 20M77 39l5-27-25 20" fill="#f9d8b8" stroke="#424477" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 28 24 18l11 9M73 28l3-10-11 9" fill="#f5a6a6"/><path d="M50 22c-20 0-34 14-34 34 0 20 14 31 34 31s34-11 34-31c0-20-14-34-34-34" fill="#fff4df" stroke="#424477" stroke-width="3.5"/><path d="M23 48q3-17 18-21M77 48Q74 31 59 27" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><ellipse cx="39" cy="53" rx="4" ry="5.5" fill="#424477"/><ellipse cx="61" cy="53" rx="4" ry="5.5" fill="#424477"/><circle cx="40" cy="51" r="1.5" fill="#fff"/><circle cx="62" cy="51" r="1.5" fill="#fff"/><path d="m46 61 4-3 4 3-4 4z" fill="#f07e9e"/><path d="M50 65q-5 7-10 2M50 65q5 7 10 2" fill="none" stroke="#424477" stroke-width="2.5" stroke-linecap="round"/><circle cx="29" cy="64" r="5" fill="#ffb0ad" opacity=".7"/><circle cx="71" cy="64" r="5" fill="#ffb0ad" opacity=".7"/><circle cx="37" cy="91" r="6" fill="#ff777d"/><circle cx="50" cy="93" r="6" fill="#ffc84a"/><circle cx="63" cy="91" r="6" fill="#56baf0"/></svg>',
+  geometria:
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="29" cy="66" r="22" fill="#57c99a" stroke="#fff" stroke-width="4"/><path d="m51 16 27 45H24z" fill="#ff986d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="57" y="58" width="30" height="27" rx="7" fill="#72baf1" stroke="#fff" stroke-width="4"/><path d="m13 15 4-8 4 8 8 4-8 4-4 8-4-8-8-4z" fill="#ffd15c"/></svg>',
+  laboratorio:
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M40 12h20v7l-5 8v18l24 34q7 11-7 11H28q-14 0-7-11l24-34V27l-5-8z" fill="#fff" stroke="#424477" stroke-width="4" stroke-linejoin="round"/><path d="M31 68h38l11 15q4 7-8 7H28q-12 0-8-7z" fill="#7dcdf4"/><circle cx="38" cy="70" r="5" fill="#ff6b70"/><circle cx="53" cy="76" r="6" fill="#ffd15c"/><circle cx="64" cy="68" r="4" fill="#50c997"/><path d="M40 39h20" stroke="#7562d6" stroke-width="5" stroke-linecap="round"/></svg>',
   generico:
     '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="39" fill="#ffe08a"/><path d="m50 25 8 17 19 3-14 13 3 19-16-9-17 9 4-19-14-13 19-3z" fill="#ff956f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>',
 };

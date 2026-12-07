@@ -56,6 +56,26 @@ registerGame({
   bundled: true,
   load: () => import('../games/cuenta/index.js'),
 });
+registerGame({
+  id: 'geometria-composicion',
+  name: 'Taller de formas',
+  icon: 'geometria',
+  minAge: 3,
+  maxAge: 5,
+  skills: ['shapes', 'creativity', 'fine_motor'],
+  bundled: true,
+  load: () => import('../games/geometria-composicion/index.js'),
+});
+registerGame({
+  id: 'laboratorio-color',
+  name: 'Laboratorio de color',
+  icon: 'laboratorio',
+  minAge: 3,
+  maxAge: 5,
+  skills: ['colors', 'attention', 'creativity'],
+  bundled: true,
+  load: () => import('../games/laboratorio-color/index.js'),
+});
 
 export const getGame = (id) => registry.get(id);
 export const allGames = () => [...registry.values()];

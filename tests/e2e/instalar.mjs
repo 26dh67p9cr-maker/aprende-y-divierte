@@ -102,7 +102,7 @@ try {
   await b.goto('http://localhost:8084/');
   await sleep(2500);
   ok(await b.eval("!!document.querySelector('.screen.home')"), 'sin conexión la app abre desde la caché');
-  ok(await b.eval("document.querySelectorAll('.game-card').length") === 5, 'y muestra sus 5 juegos (4 + el instalado)');
+  ok(await b.eval("document.querySelectorAll('.game-card').length") === 7, 'y muestra sus 7 juegos (6 incluidos + el instalado)');
   await b.eval("document.querySelector('.game-card[data-game=ejemplo]').click()");
   ok(await b.waitFor("!!document.querySelector('.ej-star')", 6000).catch(() => false), 'el juego instalado abre sin conexión');
   await b.eval("document.querySelector('.topbar .btn').click()");

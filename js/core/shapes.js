@@ -18,6 +18,9 @@ export const SHAPE_PATHS = {
   estrella: starPath(),
   corazon: 'M50 90C8 60 4 28 26 17C40 11 50 22 50 30C50 22 60 11 74 17C96 28 92 60 50 90Z',
   rombo: 'M50 5L95 50L50 95L5 50Z',
+  rectangulo: 'M12 22H88V78H12Z',
+  trapecio: 'M30 15H70L94 86H6Z',
+  ovalo: 'M50 12C73 12 91 29 91 50S73 88 50 88 9 71 9 50 27 12 50 12Z',
 };
 
 export const SHAPE_KINDS = Object.keys(SHAPE_PATHS);

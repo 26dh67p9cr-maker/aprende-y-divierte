@@ -4,10 +4,12 @@ Juegos para niñas y niños de **2 a 5 años**, en una página web que se instal
 y **funciona sin internet**. Sin anuncios, sin compras, sin cuentas, sin rastreadores y sin enlaces
 externos. Todo lo que se guarda (perfil, tiempo de uso, dibujos, resultados) vive **sólo en la tablet**.
 
-- **Colorear** — 25 dibujos, plumón, crayola, lápiz, pluma, acuarela y brillo, modo Rellenar y modo Libre.
+- **Colorear** — dibujos, diez materiales con tamaños ajustables, cinco papeles con textura, paletas por familias, mezcla de color, sellos, guías y mentoría artística.
 - **Burbujas** — burbujas que suben y suenan al reventar.
 - **Formas y colores** — arrastrar cada pieza a su silueta o a la canasta de su color.
 - **Cuenta con el gato** — contar de 1 a 5 y elegir cuántos hay.
+- **Taller de formas** — arrastrar y girar piezas para crear cohetes, castillos y otras figuras; se puede llevar una composición a Colorear como guía.
+- **Laboratorio de color** — explorar tonos claros y oscuros, colores cálidos y fríos y recetas de mezcla.
 - **Panel para papás** (candado + PIN) — límites de pantalla, uso, evaluación por habilidad, juegos
   y actualizaciones.
 

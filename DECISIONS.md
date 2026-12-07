@@ -27,3 +27,11 @@
 - La familia elige habilidades a priorizar; el menú destaca juegos que coinciden y conserva la recomendación por edad.
 - El plan se guarda en el perfil local y no pide correo, crea cuenta ni requiere conexión.
 - La selección expresa una preferencia familiar, no una medición ni un diagnóstico del aprendizaje.
+
+## Taller creativo conectado · 6 dic 2026
+
+- Taller de formas y Laboratorio de color se incluyen en la app y funcionan sin conexión; sus módulos siguen el contrato `start(container, session)` y no añaden dependencias.
+- Las guías de composición se transfieren mediante almacenamiento local y se consumen una sola vez al abrir Colorear.
+- Texturas de papel y material se dibujan en canvas con generación procedural determinista; los trazos guardan material, color y tamaño para rehacer, guardar y reabrir.
+- La paleta clasifica familias cálidas, frías, primarias, secundarias, pastel y tierra. La mezcla inicial promedia RGB como modelo visual sencillo para preescolares.
+- El audio Foley se sintetiza con Web Audio y se conecta al bus de efectos; la música conserva su volumen y control propios. La disponibilidad de voz y vibración depende del dispositivo.

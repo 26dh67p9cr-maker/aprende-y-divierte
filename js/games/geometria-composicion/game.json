@@ -1,0 +1,10 @@
+{
+  "id": "geometria-composicion",
+  "name": "Taller de formas",
+  "version": "1.0.0",
+  "bundled": true,
+  "description": "Arrastra y gira piezas para construir dibujos con formas geométricas.",
+  "minAge": 3,
+  "maxAge": 5,
+  "skills": ["shapes", "creativity", "fine_motor"]
+}

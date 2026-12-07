@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const out = fileURLToPath(new URL('../../.scratch/capturas', import.meta.url));
 mkdirSync(out, { recursive: true });
 let mal = 0;
-for (const f of ['juegos', 'panel', 'limites', 'instalar']) {
+for (const f of ['juegos', 'creatividad', 'panel', 'limites', 'instalar']) {
   console.log(`\n=== ${f} ===`);
   try {
     execFileSync(process.execPath, [fileURLToPath(new URL(`./${f}.mjs`, import.meta.url)), out], { stdio: 'inherit' });

@@ -63,6 +63,9 @@ export async function abrir({ width = 1024, height = 768, port = 9333 } = {}) {
   await send('Runtime.enable');
   await send('Log.enable');
   await send('Page.enable');
+  // Mantiene la suite dentro del horario de juego predeterminado (7:00–19:30),
+  // incluso si se ejecuta por la noche. Las pruebas pueden aplicar su propio desfase.
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const realNow = Date.now.bind(Date); const morning = new Date(realNow()); morning.setHours(10, 0, 0, 0); const offset = morning.getTime() - realNow(); Date.now = () => realNow() + offset; })();` });
   const setSize = (w, h, mobile = true) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
   await setSize(width, height);
   await send('Emulation.setTouchEmulationEnabled', { enabled: true });

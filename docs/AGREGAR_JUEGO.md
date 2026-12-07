@@ -31,7 +31,7 @@ Hay un juego de ejemplo completo y funcional en
 |---|---|
 | `id` | Igual al nombre de la carpeta. Minúsculas, números y guiones (2 a 32). |
 | `version` | `1.2.3`. Subirla es lo que hace que aparezca «Actualizar» en el panel. |
-| `bundled` | `true`: viene dentro de la app y se guarda sin conexión con ella (los cuatro juegos originales). `false`: se instala desde «Novedades» en el panel de papás. |
+| `bundled` | `true`: viene dentro de la app y se guarda sin conexión con ella. `false`: se instala desde «Novedades» en el panel de papás. |
 | `minAge` / `maxAge` | Edad recomendada. Los juegos más adecuados salen primero en el menú. |
 | `skills` | Habilidades que trabaja: `fine_motor`, `colors`, `shapes`, `counting`, `attention`, `creativity`. |
 | `iconSvg` | (opcional) SVG de 100 × 100 para la tarjeta. Se muestra como imagen, nunca se ejecuta. |

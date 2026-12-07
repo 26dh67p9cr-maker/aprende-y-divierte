@@ -8,43 +8,28 @@ import { PENCILS, INK } from '../../core/palette.js';
 import { clamp } from '../../core/util.js';
 import { storage } from '../../core/storage.js';
 import { PICTURES, pictureById } from './pictures.js';
+import { MATERIALS, PAPER_TYPES } from './materiales.js';
+import { COLORS, COLOR_GROUPS, mixHex } from './palette.js';
+import { paperTexture } from './textures.js';
+import { drawInkStroke, drawStamps, drawGuide, guideMarkup } from './render.js';
+import { ART_TIPS } from './mentor.js';
 
 const BOARD = 400; // las coordenadas de los dibujos y de los trazos van en 0..400
-const BRUSH = 22; // grosor base, en unidades del dibujo
-const MATERIALS = [
-  { id: 'plumon', name: 'Plumón', icon: '🖍️', width: 31, alpha: 0.9, sound: 'marker' },
-  { id: 'crayola', name: 'Crayola', icon: '🖍', width: 35, alpha: 0.78, dash: [2, 1.4], sound: 'crayon' },
-  { id: 'lapiz', name: 'Lápiz', icon: '✏️', width: 13, alpha: 0.72, dash: [1, 0.8], sound: 'pencil' },
-  { id: 'pluma', name: 'Pluma', icon: '🖊️', width: 8, alpha: 0.92, sound: 'pen' },
-  { id: 'acuarela', name: 'Acuarela', icon: '💧', width: 39, alpha: 0.27, sound: 'watercolor' },
-  { id: 'brillo', name: 'Brillo', icon: '✨', width: 19, alpha: 0.88, dash: [1, 2.2], sound: 'glitter' },
-];
 const MAX_SAVED = 60;
 const MAX_STROKES = 400;
-const EXTRA_COLORS = [
-  ['coral', '#ff6b6b'], ['mandarina', '#ff922b'], ['mango', '#ffd43b'], ['lima', '#a9e34b'],
-  ['menta', '#38d9a9'], ['turquesa', '#22b8cf'], ['cielo', '#4dabf7'], ['azul tinta', '#4263eb'],
-  ['lavanda', '#9775fa'], ['uva', '#da77f2'], ['rosa', '#f06595'], ['cereza', '#c2255c'],
-  ['café', '#8d5524'], ['arena', '#d6b98c'], ['gris', '#868e96'], ['noche', '#343a40'],
-];
-const COLORS = [...PENCILS, ...EXTRA_COLORS.map(([id, hex]) => ({ id, hex }))];
-const STAMPS = [
-  ['🌳', 'Árbol'], ['🌲', 'Pino'], ['🌻', 'Girasol'], ['🌼', 'Flor'], ['☀️', 'Sol'],
-  ['☁️', 'Nube'], ['🌈', 'Arcoíris'], ['🦋', 'Mariposa'], ['🐞', 'Mariquita'], ['⭐', 'Estrella'],
-  ['🍄', 'Hongo'], ['🏠', 'Casita'],
-];
+const STAMPS = [['🌳', 'Árbol'], ['🌲', 'Pino'], ['🌻', 'Girasol'], ['🌼', 'Flor'], ['☀️', 'Sol'], ['☁️', 'Nube'], ['🌈', 'Arcoíris'], ['🦋', 'Mariposa'], ['🐞', 'Mariquita'], ['⭐', 'Estrella'], ['🍄', 'Hongo'], ['🏠', 'Casita']];
 
 // Según el nivel se permiten dibujos con más partes y se perdona más al tocar fuera.
 const MAX_REGIONS = { 1: 10, 2: 11, 3: 12, 4: 13, 5: 99 };
 const SNAP_PX = { 1: 46, 2: 32, 3: 18, 4: 8, 5: 0 };
 
 // ---------- Dibujo en marcado SVG (sirve para la pantalla y para la miniatura) ----------
-export function pictureMarkup(pic, fills = {}, { size = BOARD, bg = '#ffffff' } = {}) {
+export function pictureMarkup(pic, fills = {}, { size = BOARD, bg = '#ffffff', paper = '#ffffff' } = {}) {
   if (pic.image) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BOARD} ${BOARD}" width="${size}" height="${size}"><image href="${pic.image}" width="${BOARD}" height="${BOARD}" preserveAspectRatio="xMidYMid meet"/></svg>`;
   const regions = pic.fills
     .map((f) => {
       if (f.fixed) return `<path d="${f.d}" fill="${f.fixed}" class="fx"/>`;
-      return `<path d="${f.d}" fill="${fills[f.id] || '#ffffff'}" data-r="${f.id}" class="rg"/>`;
+      return `<path d="${f.d}" fill="${fills[f.id] || paper}" data-r="${f.id}" class="rg"/>`;
     })
     .join('');
   const lines = pic.lines.map((d) => `<path d="${d}"/>`).join('');
@@ -59,75 +44,24 @@ export function pictureMarkup(pic, fills = {}, { size = BOARD, bg = '#ffffff' } 
   );
 }
 
-function drawStroke(ctx, s, k) {
-  const pts = s.pts;
-  const material = MATERIALS.find((m) => m.id === s.material) || MATERIALS[0];
-  const width = Number.isFinite(s.size) ? s.size : material.width;
-  ctx.save();
-  ctx.globalAlpha = material.alpha;
-  if (s.color === 'rainbow' && pts.length > 1) {
-    const last = pts[pts.length - 1];
-    const g = ctx.createLinearGradient(pts[0][0] * k, pts[0][1] * k, last[0] * k, last[1] * k);
-    ['#ff4d6d', '#ff922b', '#ffd43b', '#51cf66', '#22b8cf', '#4dabf7', '#9775fa', '#f06595'].forEach((c, i) => g.addColorStop(i / 7, c));
-    ctx.strokeStyle = g;
-    ctx.fillStyle = '#f06595';
-  } else {
-    ctx.strokeStyle = s.color;
-    ctx.fillStyle = s.color;
-  }
-  ctx.lineWidth = width * k;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.setLineDash(material.dash ? material.dash.map((n) => n * k) : []);
-  if (material.id === 'acuarela') ctx.shadowBlur = 2.5 * k;
-  if (pts.length === 1) {
-    ctx.beginPath();
-    ctx.arc(pts[0][0] * k, pts[0][1] * k, (width * k) / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    return;
-  }
-  ctx.beginPath();
-  ctx.moveTo(pts[0][0] * k, pts[0][1] * k);
-  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * k, pts[i][1] * k);
-  ctx.stroke();
-  if (material.id === 'brillo') {
-    ctx.setLineDash([]);
-    ctx.globalAlpha = 0.9;
-    for (let i = 0; i < pts.length; i += 3) {
-      ctx.beginPath();
-      ctx.arc(pts[i][0] * k, pts[i][1] * k, Math.max(1.5, 2.4 * k), 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.restore();
-}
-
-function drawStamps(ctx, stamps, k) {
-  ctx.save();
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (const stamp of stamps) {
-    ctx.font = `${stamp.size * k}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-    ctx.fillText(stamp.glyph, stamp.x * k, stamp.y * k);
-  }
-  ctx.restore();
-}
-
 /** Miniatura PNG (data URL) de un dibujo, pintado desde los datos y no desde la pantalla. */
-async function makeThumb(pic, fills, strokes, stamps = [], px = 300) {
-  const url = URL.createObjectURL(new Blob([pictureMarkup(pic, fills, { size: px })], { type: 'image/svg+xml;charset=utf-8' }));
+async function makeThumb(pic, fills, strokes, stamps = [], options = {}) {
+  const { paper = PAPER_TYPES[0], guide = null, px = 300 } = options;
+  const url = URL.createObjectURL(new Blob([pictureMarkup(pic, fills, { size: px, bg: paper.base, paper: paper.base })], { type: 'image/svg+xml;charset=utf-8' }));
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const c = document.createElement('canvas');
-    c.width = c.height = px;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0, px, px);
-    ctx.globalCompositeOperation = 'multiply';
-    for (const s of strokes) drawStroke(ctx, s, px / BOARD);
-    drawStamps(ctx, stamps, px / BOARD);
+    const c = document.createElement('canvas'); c.width = c.height = px;
+    const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, px, px);
+    const textureUrl = await paperTexture(paper.id);
+    if (textureUrl) { const texture = new Image(); texture.src = textureUrl; await texture.decode(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 0.34; const pattern = ctx.createPattern(texture, 'repeat'); if (pattern) { ctx.fillStyle = pattern; ctx.fillRect(0, 0, px, px); } ctx.globalAlpha = 1; }
+    drawGuide(ctx, guide, px / BOARD, 0.26);
+    const ink = document.createElement('canvas'); ink.width = ink.height = px;
+    const ictx = ink.getContext('2d');
+    for (const s of strokes) drawInkStroke(ictx, s, px / BOARD);
+    drawStamps(ictx, stamps, px / BOARD);
+    ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(ink, 0, 0);
     return c.toDataURL('image/png');
   } finally {
     URL.revokeObjectURL(url);
@@ -145,10 +79,19 @@ export async function start(root, session) {
   let color = 0; // índice del lápiz
   let materialSizes = Object.fromEntries(MATERIALS.map((m) => [m.id, m.width]));
   let activeStamp = null;
+  let paperId = PAPER_TYPES[0].id;
+  let guide = storage.get('creative')?.guide || null;
+  if (guide) storage.patch('creative', { guide: null });
+  let colorGroup = COLOR_GROUPS[0].id;
+  let mixA = COLORS[0].hex;
+  let mixB = COLORS[1].hex;
+  let mixSlot = 0;
+  let mixedColors = [];
   let fills = {}; // regionId -> color hex
   let strokes = [];
   let stamps = [];
   let undo = []; // { k:'fill', id, prev } | { k:'stroke' }
+  let redo = [];
   let picId = null; // id del dibujo guardado que se está editando
   let hits = 0;
   let misses = 0;
@@ -157,7 +100,7 @@ export async function start(root, session) {
   let announced = new Set();
   let finished = false;
   let rewarded = false;
-  let dirty = false;
+  let dirty = !!guide;
   const seen = new Set();
   let destroyed = false;
   const timers = new Set();
@@ -168,9 +111,12 @@ export async function start(root, session) {
     }, ms);
     timers.add(id);
   };
+  const colorsNow = () => [...COLORS, ...mixedColors];
 
   // ---------- Elementos ----------
   const board = h('div', { class: 'co-board' });
+  const guideLayer = h('div', { class: 'co-guide' });
+  const paperLayer = h('div', { class: 'co-paper-layer', 'aria-hidden': 'true' });
   const canvas = h('canvas', { class: 'co-ink' });
   const picBox = h('div', { class: 'co-pic' }, board);
   const pencilBtns = PENCILS.map((p, i) =>
@@ -182,6 +128,7 @@ export async function start(root, session) {
   const bFill = mkBtn('bucket', t('Rellenar'), () => { activeStamp = null; setMode('fill'); }, 'mode');
   const bFree = mkBtn('brush', t('Libre'), () => { activeStamp = null; setMode('free'); }, 'mode');
   const bUndo = mkBtn('undo', t('Deshacer'), () => doUndo());
+  const bRedo = mkBtn('redo', t('Rehacer'), () => doRedo());
   const bClear = mkBtn('trash', t('Borrar todo'), () => askClear(), 'danger');
   const bNext = mkBtn('next', t('Otro dibujo'), () => nextPicture(), 'good');
   const bDesigns = mkBtn('book', t('Elegir dibujo'), () => openDesignPicker());
@@ -190,11 +137,11 @@ export async function start(root, session) {
   const colorPreview = h('i', { class: 'co-color-preview' });
   const bColors = h('button', { class: 'btn co-tool co-extra-tool', type: 'button', 'aria-label': t('Más colores'), onClick: () => openStudioPanel('colors') }, '🎨', colorPreview, h('small', {}, t('Colores')));
   const bSize = h('button', { class: 'btn co-tool co-extra-tool', type: 'button', 'aria-label': t('Tamaño de herramienta'), onClick: () => openStudioPanel('size') }, '↕', h('small', {}, t('Tamaño')));
-  const bStamps = h('button', { class: 'btn co-tool co-extra-tool', type: 'button', 'aria-label': t('Sellos decorativos'), onClick: () => openStudioPanel('stamps') }, '🌳', h('small', {}, t('Sellos')));
+  const bStamps = h('button', { class: 'btn co-tool co-extra-tool', type: 'button', 'aria-label': t('Estudio creativo'), onClick: () => openStudioPanel('studio') }, '🌳', h('small', {}, t('Estudio')));
   const materialIcon = h('strong', { class: 'co-material-icon' }, MATERIALS[0].icon);
   const materialName = h('small', { class: 'co-material-name' }, t(MATERIALS[0].name));
   const bMaterial = h('button', { class: 'btn co-tool co-material', type: 'button', 'aria-label': t('Material: {name}', { name: MATERIALS[0].name }), onClick: cycleMaterial }, materialIcon, materialName);
-  const tools = h('div', { class: 'co-tools' }, bFill, bFree, bMaterial, bColors, bSize, bStamps, bDesigns, bUndo, bClear, bSave, bGal, bNext);
+  const tools = h('div', { class: 'co-tools' }, bFill, bFree, bMaterial, bColors, bSize, bStamps, bDesigns, bUndo, bRedo, bClear, bSave, bGal, bNext);
 
   const wrap = h('div', { class: 'co' }, tools, picBox, pal);
   root.append(wrap);
@@ -208,7 +155,7 @@ export async function start(root, session) {
     const { w, h: hh } = sizeOf(picBox);
     side = Math.floor(clamp(Math.min(w, hh) - 6, 120, 900));
     board.style.width = board.style.height = side + 'px';
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     canvas.width = canvas.height = Math.round(side * dpr);
     canvas.style.width = canvas.style.height = side + 'px';
     k = canvas.width / BOARD;
@@ -217,8 +164,17 @@ export async function start(root, session) {
   function redrawInk() {
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (const s of strokes) drawStroke(ctx, s, k);
+    for (const s of strokes) drawInkStroke(ctx, s, k);
     drawStamps(ctx, stamps, k);
+  }
+  function paperCurrent() { return PAPER_TYPES.find((p) => p.id === paperId) || PAPER_TYPES[0]; }
+  function applyPaper() {
+    const id = paperId;
+    const paper = paperCurrent();
+    board.style.backgroundColor = paper.base;
+    paperLayer.style.backgroundColor = paper.base;
+    paperLayer.style.backgroundImage = '';
+    paperTexture(id).then((url) => { if (!destroyed && paperId === id && url) paperLayer.style.backgroundImage = `url("${url}")`; }).catch(() => {});
   }
   const ro = new ResizeObserver(() => fit());
   ro.observe(picBox);
@@ -229,7 +185,8 @@ export async function start(root, session) {
       svg = h('img', { class: 'co-svg co-template', src: pic.image, alt: t(pic.name), draggable: 'false' });
       bFill.disabled = true;
     } else {
-      svg = svgEl(pictureMarkup(pic, fills, { size: BOARD }));
+      const paper = paperCurrent();
+      svg = svgEl(pictureMarkup(pic, fills, { size: BOARD, bg: paper.base, paper: paper.base }));
       svg.removeAttribute('width');
       svg.removeAttribute('height');
       svg.setAttribute('class', 'co-svg');
@@ -237,14 +194,17 @@ export async function start(root, session) {
       svg.setAttribute('aria-label', t('Dibujo para colorear'));
       bFill.disabled = false;
     }
-    board.append(svg, canvas);
+    guideLayer.innerHTML = guideMarkup(guide);
+    board.append(svg, guideLayer, paperLayer, canvas);
+    applyPaper();
     board.classList.toggle('free', mode === 'free');
     fit();
   }
 
   function paintAll() {
     if (!svg) return;
-    for (const p of svg.querySelectorAll('[data-r]')) p.setAttribute('fill', fills[p.dataset.r] || '#ffffff');
+    const bg = paperCurrent().base;
+    for (const p of svg.querySelectorAll('[data-r]')) p.setAttribute('fill', fills[p.dataset.r] || bg);
   }
 
   // ---------- Lápices y modos ----------
@@ -257,7 +217,7 @@ export async function start(root, session) {
       audio.note(i % PENCILS.length);
       audio.music.poke();
     }
-    const id = COLORS[i].id;
+    const id = colorsNow()[i]?.id || 'arcoiris';
     if (!announced.has(id) && !quiet) {
       announced.add(id);
       session.track('color_used', { color: id });
@@ -265,44 +225,114 @@ export async function start(root, session) {
   }
 
   function refreshColorPreview() {
-    colorPreview.classList.toggle('rainbow', color === COLORS.length);
-    colorPreview.style.background = color === COLORS.length ? '' : (COLORS[color] || COLORS[0]).hex;
+    const colors = colorsNow();
+    colorPreview.classList.toggle('rainbow', color === colors.length);
+    colorPreview.style.background = color === colors.length ? '' : (colors[color] || colors[0]).hex;
   }
 
   function openStudioPanel(kind) {
     wrap.querySelector('.co-studio-panel')?.remove();
-    activeStamp = kind === 'stamps' ? activeStamp : null;
-    const title = kind === 'colors' ? 'Elige un color' : kind === 'size' ? `Tamaño · ${MATERIALS[materialIndex].name}` : 'Pon un sello en tu dibujo';
+    activeStamp = ['studio', 'stamps'].includes(kind) ? activeStamp : null;
+    const title = kind === 'colors' ? 'Paleta y mezclas' : kind === 'size' ? `Tamaño · ${MATERIALS[materialIndex].name}` : 'Estudio creativo';
     const panel = h('div', { class: 'co-gallery co-studio-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
     const close = h('button', { class: 'btn round', type: 'button', 'aria-label': t('Cerrar'), onClick: () => panel.remove() }, svgEl(icon('back', 44)));
     panel.append(h('div', { class: 'co-gal-bar' }, h('h2', { class: 'co-picker-title' }, title), close));
     if (kind === 'colors') {
-      const grid = h('div', { class: 'co-studio-colors' });
-      COLORS.forEach((c, i) => grid.append(h('button', {
-        class: 'co-studio-swatch', type: 'button', style: { '--swatch': c.hex },
-        'aria-label': c.id, 'aria-pressed': String(color === i), onClick: () => { pick(i); panel.remove(); },
-      }, h('span', {}, c.id))));
-      grid.append(h('button', { class: 'co-studio-swatch co-rainbow', type: 'button', 'aria-label': t('Arcoíris'), onClick: () => { color = COLORS.length; refreshColorPreview(); pencilBtns.forEach((b) => b.classList.remove('on')); activeStamp = null; panel.remove(); } }, h('span', {}, t('Arcoíris'))));
-      panel.append(grid);
+      const body = h('div', { class: 'co-color-workspace' }); panel.append(body); renderColorPanel(body, panel);
     } else if (kind === 'size') {
       const material = MATERIALS[materialIndex];
-      const size = materialSizes[material.id] || material.width;
-      const choices = [0.55, 0.8, 1, 1.3, 1.65].map((factor, i) => ({ label: ['Fino', 'Delgado', 'Medio', 'Grueso', 'Gigante'][i], size: Math.round(material.width * factor) }));
-      const grid = h('div', { class: 'co-size-grid' });
-      choices.forEach((choice) => grid.append(h('button', { class: 'btn co-size-choice', type: 'button', 'aria-pressed': String(size === choice.size), onClick: () => { materialSizes[material.id] = choice.size; dirty = true; panel.remove(); audio.tool(material.sound); } }, h('i', { style: { width: `${clamp(choice.size, 8, 58)}px`, height: `${clamp(choice.size, 8, 58)}px` } }), h('span', {}, choice.label))));
-      panel.append(grid, h('p', { class: 'co-panel-hint' }, t('El tamaño se conserva para cada herramienta.')));
+      const min = Math.max(3, Math.round(material.width * 0.25));
+      const max = Math.round(material.width * 2.2);
+      const preview = h('i', { class: `co-tip-preview texture-${material.texture}` });
+      const value = h('strong', { class: 'co-size-value' });
+      const current = materialSizes[material.id] || material.width;
+      const range = h('input', { class: 'co-size-range', type: 'range', min, max, step: 1, value: current, 'aria-label': t('Ajuste fino del tamaño'), onInput: (e) => setSize(+e.target.value) });
+      const quick = h('div', { class: 'co-size-grid' });
+      const presets = [0.45, 0.85, 1.3, 1.85].map((factor, i) => ({ label: ['Fino', 'Medio', 'Grueso', 'Extra grueso'][i], size: clamp(Math.round(material.width * factor), min, max) }));
+      presets.forEach((preset) => quick.append(h('button', { class: 'btn co-size-choice', type: 'button', onClick: () => { range.value = preset.size; setSize(preset.size); } }, h('i', { style: { width: `${clamp(preset.size, 8, 58)}px`, height: `${clamp(preset.size, 8, 58)}px` } }), h('span', {}, preset.label))));
+      function setSize(next) { materialSizes[material.id] = next; preview.style.width = preview.style.height = `${clamp(next * 1.25, 18, 230)}px`; value.textContent = `${next} px`; }
+      setSize(current);
+      panel.append(h('div', { class: 'co-size-preview-card' }, preview, value), quick, h('label', { class: 'co-size-adjust' }, h('span', {}, 'Ajuste fino'), range), h('p', { class: 'co-panel-hint' }, 'El grosor queda guardado por herramienta; la muestra usa su textura.'));
     } else {
-      const grid = h('div', { class: 'co-stamp-grid' });
-      STAMPS.forEach(([glyph, label]) => grid.append(h('button', { class: 'btn co-stamp-choice', type: 'button', 'aria-label': label, onClick: () => { activeStamp = { glyph, label }; setMode('free', true); panel.remove(); audio.pop(0.35); } }, h('span', {}, glyph), h('small', {}, label))));
-      panel.append(grid, h('p', { class: 'co-panel-hint' }, t('Después toca el dibujo para colocar el sello.')));
+      const tabs = h('div', { class: 'co-studio-tabs' });
+      const body = h('div', { class: 'co-studio-content' });
+      const sections = [['stamps', 'Sellos'], ['paper', 'Papeles'], ['mentor', 'Ideas']];
+      function tab(section) {
+        tabs.replaceChildren(...sections.map(([id, label]) => h('button', { class: 'btn co-studio-tab' + (id === section ? ' on' : ''), type: 'button', 'aria-pressed': String(id === section), onClick: () => { renderStudioContent(body, id, panel); tab(id); } }, label)));
+      }
+      panel.append(tabs, body); renderStudioContent(body, 'stamps', panel); tab('stamps');
     }
     wrap.append(panel);
     close.focus();
   }
 
-  function cycleMaterial() {
+  function renderColorPanel(body, panel) {
+    const groupTabs = h('div', { class: 'co-color-groups' });
+    const grid = h('div', { class: 'co-studio-colors' });
+    const mixPanel = h('div', { class: 'co-mix-panel' });
+    const rainbow = h('button', { class: 'co-studio-swatch co-rainbow', type: 'button', 'aria-label': 'Arcoíris', onClick: () => { color = colorsNow().length; refreshColorPreview(); pencilBtns.forEach((b) => b.classList.remove('on')); activeStamp = null; panel.remove(); } }, h('span', {}, 'Arcoíris'));
+    function showGroup(id) {
+      colorGroup = id;
+      const group = COLOR_GROUPS.find((g) => g.id === id) || COLOR_GROUPS[0];
+      groupTabs.replaceChildren(...COLOR_GROUPS.map((g) => h('button', { class: 'btn co-color-tab' + (g.id === id ? ' on' : ''), type: 'button', 'aria-pressed': String(g.id === id), onClick: () => showGroup(g.id) }, g.name)));
+      const colors = colorsNow();
+      const items = colors.map((c, i) => ({ ...c, i })).filter((c) => group.colors.includes(c.id) || c.mixed);
+      grid.replaceChildren(...items.map((c) => h('button', { class: 'co-studio-swatch', type: 'button', style: { '--swatch': c.hex }, 'aria-label': c.id, 'aria-pressed': String(color === c.i), onClick: () => { pick(c.i); panel.remove(); } }, h('span', {}, c.id))));
+      grid.append(rainbow);
+    }
+    let mixAButton, mixBButton, mixPreview;
+    function showMix() {
+      const groups = h('div', { class: 'co-mix-slots' });
+      mixAButton = h('button', { class: 'btn co-mix-slot' + (mixSlot === 0 ? ' on' : ''), type: 'button', onClick: () => { mixSlot = 0; showGroup(colorGroup); showMix(); } }, 'A', h('i', { style: { '--swatch': mixA } }));
+      mixBButton = h('button', { class: 'btn co-mix-slot' + (mixSlot === 1 ? ' on' : ''), type: 'button', onClick: () => { mixSlot = 1; showGroup(colorGroup); showMix(); } }, 'B', h('i', { style: { '--swatch': mixB } }));
+      mixPreview = h('div', { class: 'co-mixture', style: { '--mix-a': mixA, '--mix-b': mixB } });
+      groups.append(mixAButton, h('span', {}, '+'), mixBButton, mixPreview);
+      const explain = h('p', { class: 'co-panel-hint' }, `Toca un color para ponerlo en el cuenco ${mixSlot === 0 ? 'A' : 'B'}.`);
+      const create = h('button', { class: 'btn co-mix-button', type: 'button', onClick: () => {
+        const hex = mixHex(mixA, mixB); mixedColors = [...mixedColors.slice(-7), { id: `mezcla ${mixedColors.length + 1}`, hex, mixed: true }];
+        color = colorsNow().length - 1; refreshColorPreview(); pencilBtns.forEach((b) => b.classList.remove('on')); mixPreview.style.setProperty('--mix-result', hex); mixPreview.classList.add('mixed'); audio.tool('mix'); audio.note(5); showGroup(colorGroup);
+      } }, 'Mezclar pinturas');
+      mixPanel.replaceChildren(groups, explain, create);
+    }
+    body.replaceChildren(groupTabs, grid, mixPanel);
+    showGroup(colorGroup); showMix();
+  }
+
+  function renderStudioContent(body, section, panel) {
+    if (section === 'stamps') {
+      const grid = h('div', { class: 'co-stamp-grid' });
+      STAMPS.forEach(([glyph, label]) => grid.append(h('button', { class: 'btn co-stamp-choice', type: 'button', 'aria-label': label, onClick: () => { activeStamp = { glyph, label }; setMode('free', true); panel.remove(); audio.pop(0.35); } }, h('span', {}, glyph), h('small', {}, label))));
+      body.replaceChildren(h('p', { class: 'co-panel-hint' }, 'Elige un sello y toca el lienzo para colocarlo.'), grid);
+    } else if (section === 'paper') {
+      const grid = h('div', { class: 'co-paper-grid' });
+      PAPER_TYPES.forEach((paper) => grid.append(h('button', { class: 'btn co-paper-choice' + (paper.id === paperId ? ' on' : ''), type: 'button', style: { '--paper': paper.base }, 'aria-pressed': String(paper.id === paperId), onClick: () => { paperId = paper.id; applyPaper(); paintAll(); dirty = true; panel.remove(); audio.tool('paper'); } }, h('i', { class: `paper-${paper.grain}` }), h('span', {}, paper.name))));
+      body.replaceChildren(h('p', { class: 'co-panel-hint' }, 'Cada soporte cambia el color base y su grano.'), grid);
+    } else {
+      const mentor = session.mascot({ size: 74 });
+      const cards = h('div', { class: 'co-tip-grid' });
+      for (const tip of ART_TIPS) cards.append(h('article', { class: 'co-tip-card' }, h('span', { class: 'co-tip-glyph' }, tip.glyph), h('div', {}, h('strong', {}, tip.title), h('p', {}, tip.text), h('small', {}, tip.action)), h('button', { class: 'btn co-tip-try', type: 'button', 'aria-label': `Probar: ${tip.title}`, onClick: () => { panel.remove(); tryArtTip(tip.id); } }, 'Probar ahora')));
+      body.replaceChildren(h('div', { class: 'co-mentor-intro' }, mentor, h('p', {}, '¡Hola! Vamos a probar ideas de artistas.'), h('span', {}, 'Puedes cambiar de idea cuando quieras.')), cards);
+    }
+  }
+
+  function tryArtTip(id) {
+    session.track('art_tip', { tip: id });
+    if (id === 'shapes') {
+      guide = { name: 'Formas base', parts: [{ shape: 'circulo', x: 200, y: 140, size: 105, rotation: 0, color: '#ffcf64' }, { shape: 'triangulo', x: 200, y: 225, size: 130, rotation: 0, color: '#f47fa3' }, { shape: 'ovalo', x: 275, y: 265, size: 100, rotation: 20, color: '#71bce8' }] };
+      guideLayer.innerHTML = guideMarkup(guide); dirty = true; audio.good();
+    } else if (id === 'warm-cool') {
+      pick(COLORS.findIndex((c) => c.id === 'coral')); colorGroup = 'warm'; audio.note(0);
+    } else if (id === 'shadow') {
+      setMaterial(MATERIALS.findIndex((m) => m.id === 'lapiz')); materialSizes.lapiz = MATERIALS.find((m) => m.id === 'lapiz').width * 0.55;
+      audio.tool('pencil');
+    } else if (id === 'line-value') {
+      setMaterial(MATERIALS.findIndex((m) => m.id === 'pluma')); openStudioPanel('size');
+    }
+  }
+
+  function setMaterial(index) {
     activeStamp = null;
-    materialIndex = (materialIndex + 1) % MATERIALS.length;
+    materialIndex = (index + MATERIALS.length) % MATERIALS.length;
     const material = MATERIALS[materialIndex];
     setMode('free', true);
     materialIcon.textContent = material.icon;
@@ -311,6 +341,7 @@ export async function start(root, session) {
     audio.tool(material.sound);
     audio.haptic(material.id);
   }
+  function cycleMaterial() { setMaterial(materialIndex + 1); }
 
   function setMode(m, quiet = false) {
     if (pic.image && m === 'fill') return;
@@ -347,8 +378,9 @@ export async function start(root, session) {
 
   function onBoardDown(e) {
     if (mode !== 'fill' || e.button > 0) return;
-    const activeColor = COLORS[color] || COLORS[0];
-    const hex = color === COLORS.length ? '#ff4d6d' : activeColor.hex;
+    const colors = colorsNow();
+    const activeColor = colors[color] || colors[0];
+    const hex = color === colors.length ? '#ff4d6d' : activeColor.hex;
     let el = e.target.closest?.('[data-r]') || null;
     if (!el) el = nearestRegion(e.clientX, e.clientY);
     ripple(e.clientX, e.clientY, hex);
@@ -368,9 +400,11 @@ export async function start(root, session) {
       return;
     }
     audio.haptic('fill');
-    undo.push({ k: 'fill', id, prev });
+    undo.push({ k: 'fill', id, prev, value: hex });
+    redo = [];
+    updateHistoryButtons();
     fills[id] = hex;
-    usedColors.add(activeColor.id);
+      usedColors.add(activeColor.id);
     dirty = true;
     el.setAttribute('fill', hex);
     el.classList.remove('flash');
@@ -390,8 +424,11 @@ export async function start(root, session) {
     canvas.setPointerCapture?.(e.pointerId);
     const p = unit(e);
     if (activeStamp) {
-      stamps.push({ glyph: activeStamp.glyph, x: p[0], y: p[1], size: 52 });
-      undo.push({ k: 'stamp' });
+      const stamp = { glyph: activeStamp.glyph, x: p[0], y: p[1], size: 52 };
+      stamps.push(stamp);
+      undo.push({ k: 'stamp', item: stamp });
+      redo = [];
+      updateHistoryButtons();
       dirty = true;
       setMode('free', true);
       redrawInk();
@@ -399,26 +436,31 @@ export async function start(root, session) {
       audio.haptic('fill');
       return;
     }
-    const currentColor = COLORS[color] || COLORS[0];
-    const s = { color: color === COLORS.length ? 'rainbow' : currentColor.hex, material: MATERIALS[materialIndex].id, size: materialSizes[MATERIALS[materialIndex].id], pts: [p] };
+    const colors = colorsNow();
+    const currentColor = colors[color] || colors[0];
+    const s = { color: color === colors.length ? 'rainbow' : currentColor.hex, material: MATERIALS[materialIndex].id, size: materialSizes[MATERIALS[materialIndex].id], pts: [p] };
     live.set(e.pointerId, s);
     strokes.push(s);
-    undo.push({ k: 'stroke' });
-    usedColors.add(currentColor.id);
+    undo.push({ k: 'stroke', item: s });
+    redo = [];
+    updateHistoryButtons();
+    if (s.material !== 'borrador') usedColors.add(currentColor.id);
     dirty = true;
     const id = currentColor.id;
-    if (!announced.has(id)) {
+    if (s.material !== 'borrador' && !announced.has(id)) {
       announced.add(id);
       session.track('color_used', { color: id });
     }
-    drawStroke(canvas.getContext('2d'), s, k);
+    drawInkStroke(canvas.getContext('2d'), s, k);
     audio.tool(MATERIALS[materialIndex].sound);
     audio.haptic(MATERIALS[materialIndex].id);
+    audio.foleyStart(e.pointerId, MATERIALS[materialIndex].id, s.size);
     audio.music.poke();
-    audio.note(color % PENCILS.length, { gain: 0.18, dur: 0.5 });
+    if (s.material !== 'borrador') audio.note(color % PENCILS.length, { gain: 0.18, dur: 0.5 });
     if (strokes.length > MAX_STROKES) {
       strokes.shift();
       undo = undo.filter((u) => u.k !== 'stroke').concat(undo.filter((u) => u.k === 'stroke').slice(-MAX_STROKES));
+      updateHistoryButtons();
       redrawInk();
     }
   });
@@ -430,10 +472,14 @@ export async function start(root, session) {
     if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 1.5) return;
     s.pts.push(p);
     const ctx = canvas.getContext('2d');
-    drawStroke(ctx, { color: s.color, material: s.material, size: s.size, pts: [last, p] }, k);
+    drawInkStroke(ctx, { color: s.color, material: s.material, size: s.size, pts: [last, p] }, k);
+    const elapsed = Math.max(1, performance.now() - (s.lastAt || performance.now()));
+    audio.foleyMove(e.pointerId, Math.hypot(p[0] - last[0], p[1] - last[1]) / elapsed);
+    s.lastAt = performance.now();
     audio.music.poke();
   });
   const endStroke = (e) => {
+    audio.foleyStop(e.pointerId);
     if (live.delete(e.pointerId)) checkDoneFree();
   };
   canvas.addEventListener('pointerup', endStroke);
@@ -481,6 +527,12 @@ export async function start(root, session) {
   }
 
   // ---------- Deshacer y borrar ----------
+  function updateHistoryButtons() {
+    bUndo.disabled = !undo.length;
+    bRedo.disabled = !redo.length;
+    bUndo.setAttribute('aria-disabled', String(!undo.length));
+    bRedo.setAttribute('aria-disabled', String(!redo.length));
+  }
   function doUndo() {
     const u = undo.pop();
     if (!u) {
@@ -489,19 +541,32 @@ export async function start(root, session) {
     }
     audio.swoosh();
     if (u.k === 'fill') {
+      u.value = fills[u.id] || u.value;
       if (u.prev) fills[u.id] = u.prev;
       else delete fills[u.id];
       paintAll();
     } else if (u.k === 'stamp') {
-      stamps.pop();
+      const index = stamps.lastIndexOf(u.item); if (index >= 0) stamps.splice(index, 1);
       redrawInk();
     } else {
-      strokes.pop();
+      const index = strokes.lastIndexOf(u.item); if (index >= 0) strokes.splice(index, 1);
       redrawInk();
     }
+    redo.push(u);
+    updateHistoryButtons();
     finished = false;
     bNext.classList.remove('pulse');
     dirty = true;
+  }
+  function doRedo() {
+    const action = redo.pop();
+    if (!action) return audio.tap();
+    if (action.k === 'fill') { fills[action.id] = action.value; paintAll(); }
+    else if (action.k === 'stamp') stamps.push(action.item);
+    else strokes.push(action.item);
+    if (action.k !== 'fill') redrawInk();
+    undo.push(action); updateHistoryButtons();
+    finished = false; dirty = true; bNext.classList.remove('pulse'); audio.good();
   }
 
   let clearTimer = null;
@@ -529,7 +594,11 @@ export async function start(root, session) {
     fills = {};
     strokes = [];
     stamps = [];
+    guide = null;
+    guideLayer.replaceChildren();
     undo = [];
+    redo = [];
+    updateHistoryButtons();
     usedColors = new Set();
     hits = misses = 0;
     finished = false;
@@ -563,12 +632,16 @@ export async function start(root, session) {
   function openPicture(p, saved = null) {
     pic = p;
     activeStamp = null;
+    guide = saved?.guide || null;
+    paperId = saved?.paperId || PAPER_TYPES[0].id;
     mode = pic.image ? 'free' : 'fill';
     bFill.disabled = !!pic.image;
     fills = saved ? { ...saved.fills } : {};
     strokes = saved ? saved.strokes.map((s) => ({ color: s.color, material: s.material || 'plumon', size: s.size, pts: s.pts.map((q) => [...q]) })) : [];
     stamps = saved?.stamps ? saved.stamps.map((s) => ({ ...s })) : [];
     undo = [];
+    redo = [];
+    updateHistoryButtons();
     usedColors = new Set();
     rewarded = false;
     picId = saved ? saved.id : null;
@@ -584,15 +657,17 @@ export async function start(root, session) {
 
   // ---------- Guardar y galería ----------
   async function save(manual) {
-    if (!Object.keys(fills).length && !strokes.length && !stamps.length) {
+    if (!Object.keys(fills).length && !strokes.length && !stamps.length && !guide) {
       if (manual) audio.tap();
       return;
     }
     const id = picId || 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     picId = id;
     try {
-      const thumb = await makeThumb(pic, fills, strokes, stamps);
-      await storage.drawings.put({ id, ts: Date.now(), pictureId: pic.id, fills: { ...fills }, stamps: stamps.map((s) => ({ ...s })), strokes: strokes.map((s) => ({ color: s.color, material: s.material || 'plumon', size: s.size, pts: s.pts.map((q) => q.map((n) => Math.round(n * 10) / 10)) })), thumb });
+      const paper = paperCurrent();
+      const thumb = await makeThumb(pic, fills, strokes, stamps, { paper, guide });
+      const savedGuide = guide ? { name: guide.name, parts: guide.parts.map((part) => ({ ...part })) } : null;
+      await storage.drawings.put({ id, ts: Date.now(), pictureId: pic.id, paperId, guide: savedGuide, fills: { ...fills }, stamps: stamps.map((s) => ({ ...s })), strokes: strokes.map((s) => ({ color: s.color, material: s.material || 'plumon', size: s.size, pts: s.pts.map((q) => q.map((n) => Math.round(n * 10) / 10)) })), thumb });
       dirty = false;
       await trimSaved();
     } catch (e) {
@@ -685,6 +760,7 @@ export async function start(root, session) {
 
   // ---------- Arranque ----------
   buildBoard();
+  updateHistoryButtons();
   setMode(pic.image ? 'free' : 'fill', true);
   const favorite = PENCILS.findIndex((p) => p.hex.toLowerCase() === String(session.accent || '').toLowerCase());
   pick(Math.max(0, favorite), true);
@@ -695,12 +771,14 @@ export async function start(root, session) {
       destroyed = true;
       timers.forEach(clearTimeout);
       ro.disconnect();
+      for (const id of live.keys()) audio.foleyStop(id);
+      live.clear();
       // Lo pintado no se pierde al salir.
-      if (dirty && (Object.keys(fills).length || strokes.length || stamps.length)) {
-        const snap = { pic, fills: { ...fills }, strokes: strokes.map((s) => ({ ...s })), stamps: stamps.map((s) => ({ ...s })), id: picId };
+      if (dirty && (Object.keys(fills).length || strokes.length || stamps.length || guide)) {
+        const snap = { pic, fills: { ...fills }, strokes: strokes.map((s) => ({ ...s })), stamps: stamps.map((s) => ({ ...s })), guide: guide ? { name: guide.name, parts: guide.parts.map((part) => ({ ...part })) } : null, paper: paperCurrent(), paperId, id: picId };
         const id = snap.id || 'd' + Date.now().toString(36);
-        makeThumb(snap.pic, snap.fills, snap.strokes, snap.stamps)
-          .then((thumb) => storage.drawings.put({ id, ts: Date.now(), pictureId: snap.pic.id, fills: snap.fills, stamps: snap.stamps, strokes: snap.strokes, thumb }))
+        makeThumb(snap.pic, snap.fills, snap.strokes, snap.stamps, { paper: snap.paper, guide: snap.guide })
+          .then((thumb) => storage.drawings.put({ id, ts: Date.now(), pictureId: snap.pic.id, paperId: snap.paperId, guide: snap.guide, fills: snap.fills, stamps: snap.stamps, strokes: snap.strokes, thumb }))
           .catch(() => {});
       }
       wrap.remove();

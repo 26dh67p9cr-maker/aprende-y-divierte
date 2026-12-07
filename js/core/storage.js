@@ -18,6 +18,7 @@ export const DEFAULTS = {
   settings: { master: 0.8, music: 0.5, sfx: 0.9, musicOn: true, muted: false, voiceOn: true, hapticsOn: true, lang: 'es-MX' },
   limits: DEFAULT_LIMITS,
   games: { enabled: {}, installed: {} },
+  creative: { guide: null },
   usage: {},
   clock: { floor: 0 },
   difficulty: {},

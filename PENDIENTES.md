@@ -1,8 +1,8 @@
 # Pendientes y mejoras
 
-Estado al **6 dic 2026**: la app está completa y probada en Chrome de escritorio (emulando tablet,
-vertical, teléfono y horizontal pequeño). 9 commits, 47 pruebas de lógica y 4 grupos de pruebas de
-navegador, todo en verde. No hay remoto de git.
+Estado al **6 dic 2026**: seis juegos incluidos, con build offline válido. Las 47 pruebas de lógica y
+los cinco grupos de pruebas de navegador pasan en Chrome emulando tablet y teléfono. La suite fija
+el reloj de prueba a las 10:00 para respetar el horario de juego de la app. 13 commits; no hay remoto.
 
 Prioridad: **A** = bloquea publicar/usar con confianza · **B** = importante · **C** = mejora.
 
@@ -23,13 +23,15 @@ Prioridad: **A** = bloquea publicar/usar con confianza · **B** = importante · 
 ## 2. Verificación que NO se hizo (hacerla primero)
 
 - **A · Sonido.** Aún falta escuchar en Android/iPad el saludo instrumental, las burbujas por capas,
-  el maullido CC0, la bienvenida con voz local y los efectos anteriores. Revisar volumen, que no haya
-  clics ni sorpresas de volumen, que nada suene a regaño y que la música se apague tras 9 s sin actividad.
+  el maullido CC0, la bienvenida con voz local, y los Foley de los diez materiales. Revisar volumen,
+  que no haya clics ni sorpresas de volumen, que nada suene a regaño y que la música se apague tras 9 s.
 - **A · Dispositivo real**: Android (Chrome) y iPad (Safari). Safari tiene reglas propias: `AudioContext`
   hasta el primer toque, `display: fullscreen` no se respeta en iOS (usa `standalone`), el
   service worker y la caché pueden purgarse tras días sin uso, `navigator.storage.persist()` no existe
   igual. Probar instalación, sin conexión, rotación, y el candado de 3 s con el dedo.
 - **B · Pruebas e2e que faltan** (la lógica pura sí está probada en Node, la interfaz no):
+  - Resolver una composición completa en Taller de formas y comprobar el traspaso de su guía a Colorear.
+  - Completar y reintentar los tres retos de Laboratorio de color con toques reales.
   - Aplicar una **versión nueva de la app**: SW en espera → «Actualizar ahora» y «al cerrar la app».
   - **Rollback** y **quitar** un juego instalado desde el panel.
   - **Exportar JSON/CSV** y **Borrar todo** (pestaña Uso); «Quitar datos de demostración».
@@ -87,14 +89,15 @@ Prioridad: **A** = bloquea publicar/usar con confianza · **B** = importante · 
 - **Dibujos de Colorear**: 9 siluetas trazadas a mano en código. La estrella sale como pentagrama
   dividido; el pez y el gato son mejorables. No hay una herramienta para ver los 9 dibujos
   juntos; conviene agregar `tools/hoja-dibujos.mjs` (servir, importar `pictureMarkup` y capturar).
+- **Texturas**: las puntas y papeles usan texturas procedurales, no simulación física completa de pigmento;
+  ajustar el rendimiento y el aspecto en una tablet de gama baja.
 
 ## 5. Ideas para mejorar (por orden de valor)
 
-1. **Más contenido**: más dibujos (de 9 a 20+), plantillas por tema, un quinto juego (rompecabezas de
-   2–4 piezas, memoria con 3 pares, sonidos de animales). Cada juego nuevo = carpeta + `game.json`
-   (ver `docs/AGREGAR_JUEGO.md`); se publican sin reinstalar la app.
-2. **Colorear**: borrador, pincel de 3 tamaños, sellos/pegatinas, fondos, deshacer persistente, compartir
-   el dibujo (descarga de PNG desde el panel de papás, nunca desde la pantalla de la niña).
+1. **Más contenido**: más dibujos (de 9 a 20+), plantillas por tema y nuevos retos creativos. Cada juego
+   nuevo = carpeta + `game.json` (ver `docs/AGREGAR_JUEGO.md`); se incluye sin conexión.
+2. **Colorear**: más pinceles y variación de presión donde exista stylus, fondos, historial persistente y
+   compartir el dibujo (descarga PNG desde el panel de papás, nunca desde la pantalla de la niña).
 3. **Progreso visible para la niña** sin números: el álbum de 30 pegatinas ya existe; añadir
    «cuarto de pegatinas» temático o un jardín que crece con las estrellas.
 4. **Panel**: resumen semanal imprimible/PDF; recordatorio de pausa para papás; perfiles de varias niñas
@@ -110,7 +113,8 @@ Prioridad: **A** = bloquea publicar/usar con confianza · **B** = importante · 
 
 ## 6. Datos útiles
 
-- Carpeta: `C:\dev\aprende-y-divierte` · rama `main` · sin remoto · 80 archivos versionados.
+- Carpeta: `C:\dev\aprende-y-divierte` · rama `main` · sin remoto.
+- Seis juegos vienen incluidos y se guardan sin conexión; dos son actividades creativas nuevas.
 - Node 24.15 (mínimo 20) · Chrome 158 / Edge para las pruebas e2e.
 - Servidor local: `npm run servir` → http://localhost:8080 (puerto 8080).
 - Almacenamiento: IndexedDB `aprende-y-divierte` v1 (kv, sessions, events, drawings). Esquema 1.

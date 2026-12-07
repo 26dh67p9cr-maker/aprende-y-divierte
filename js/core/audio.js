@@ -1,5 +1,6 @@
 // Motor de audio con Web Audio: todo se sintetiza en código (sin archivos de sonido).
 // Música generativa tipo caja de música, suave, en escala pentatónica (siempre suena bien).
+import { clamp } from './util.js';
 
 // Escala pentatónica de Do mayor, de C4 a A5. El índice 0..9 equivale al color elegido.
 const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
@@ -11,6 +12,7 @@ let musicBus;
 let sfxBus;
 let noiseBuf = null;
 let catBuffer = null;
+const foleys = new Map();
 const vols = { master: 0.8, music: 0.5, sfx: 0.9, musicOn: true };
 let muted = false;
 let voiceOn = true;
@@ -107,6 +109,44 @@ function noise({ when = 0, dur = 0.2, gain = 0.12, freq = 1800 } = {}) {
   g.connect(sfxBus);
   s.start(t0);
   s.stop(t0 + dur + 0.05);
+}
+
+function stopFoley(id) {
+  const foley = foleys.get(id);
+  if (!foley || !ctx) return;
+  foleys.delete(id);
+  const t = ctx.currentTime;
+  foley.gain.gain.cancelScheduledValues(t);
+  foley.gain.gain.setTargetAtTime(0.0001, t, 0.025);
+  try { foley.source.stop(t + 0.11); } catch {}
+}
+
+function stopAllFoley() { for (const id of [...foleys.keys()]) stopFoley(id); }
+
+function foleyStart(id, kind, size) {
+  if (!ensure() || muted || foleys.has(id)) return;
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const source = ctx.createBufferSource(); source.buffer = noiseBuf; source.loop = true;
+  const filter = ctx.createBiquadFilter(); filter.type = kind === 'eraser' ? 'lowpass' : 'bandpass';
+  const base = { pencil: 1900, crayon: 740, chalk: 520, eraser: 550 + Math.max(0, 70 - size) * 15, sponge: 1100, watercolor: 430, marker: 1250, pen: 2100, glitter: 1800 }[kind] || 900;
+  filter.frequency.value = base;
+  const gain = ctx.createGain();
+  const density = clamp(size / 40, 0.55, 1.45);
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(kind === 'watercolor' ? 0.012 : 0.018 * density, ctx.currentTime + 0.045);
+  source.connect(filter); filter.connect(gain); gain.connect(sfxBus); source.start();
+  foleys.set(id, { source, filter, gain, base });
+}
+
+function foleyMove(id, speed) {
+  const foley = foleys.get(id); if (!foley || !ctx) return;
+  const ratio = clamp(speed * 90, 0.55, 1.8);
+  foley.filter.frequency.setTargetAtTime(clamp(foley.base * ratio, 240, 4800), ctx.currentTime, 0.035);
+  foley.gain.gain.setTargetAtTime(clamp(0.014 * ratio, 0.006, 0.025), ctx.currentTime, 0.04);
 }
 
 async function loadLocalSounds() {
@@ -214,6 +254,7 @@ export const audio = {
     if (vo != null) voiceOn = vo;
     if (ho != null) hapticsOn = ho;
     apply();
+    if (muted || vols.sfx <= 0) stopAllFoley();
     if (muted || !voiceOn) window.speechSynthesis?.cancel();
     if (muted || !vols.musicOn) music.stop(0.3);
   },
@@ -245,11 +286,19 @@ export const audio = {
     else if (kind === 'pen') blip(1350, 610, { dur: 0.07, gain: 0.1 });
     else if (kind === 'watercolor') { noise({ dur: 0.18, gain: 0.09, freq: 620 }); bell(SCALE[5], { when: 0.06, dur: 0.55, gain: 0.08 }); }
     else if (kind === 'glitter') { bell(SCALE[9], { dur: 0.55, gain: 0.16 }); bell(SCALE[7] * 2, { when: 0.07, dur: 0.7, gain: 0.11 }); }
+    else if (kind === 'chalk') noise({ dur: 0.14, gain: 0.075, freq: 560 });
+    else if (kind === 'sponge') { noise({ dur: 0.08, gain: 0.06, freq: 740 }); blip(240, 310, { dur: 0.12, gain: 0.07 }); }
+    else if (kind === 'eraser') noise({ dur: 0.1, gain: 0.07, freq: 450 });
+    else if (kind === 'mix') { bell(SCALE[3], { dur: 0.45, gain: 0.13 }); bell(SCALE[5], { when: 0.09, dur: 0.5, gain: 0.12 }); }
+    else if (kind === 'paper') { noise({ dur: 0.11, gain: 0.045, freq: 900 }); bell(SCALE[2], { when: 0.03, dur: 0.35, gain: 0.08 }); }
   },
+  foleyStart(id, kind, size) { foleyStart(id, kind, size); },
+  foleyMove(id, speed) { foleyMove(id, speed); },
+  foleyStop(id) { stopFoley(id); },
   /** Vibración leve sólo donde el navegador ofrece Navigator.vibrate. */
   haptic(kind = 'tap') {
     if (!hapticsOn || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
-    const pattern = { plumon: 8, crayola: 13, lapiz: 5, pluma: 4, acuarela: 16, brillo: [6, 18, 6], tap: 7, fill: 9 }[kind] || 6;
+    const pattern = { plumon: 8, crayola: 13, lapiz: 5, pluma: 4, acuarela: 16, brillo: [6, 18, 6], gis: 12, esponja: [5, 10, 5], trama: 5, borrador: 10, tap: 7, fill: 9 }[kind] || 6;
     try { navigator.vibrate(pattern); } catch {}
   },
   /** Usa sólo voces españolas locales disponibles en el dispositivo. */

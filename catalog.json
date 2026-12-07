@@ -2,7 +2,7 @@
   "schema": 1,
   "app": {
     "version": "1.0.0",
-    "build": "c25b8deae19f"
+    "build": "2c675e830708"
   },
   "games": [
     {
@@ -39,7 +39,7 @@
         "colors",
         "fine_motor"
       ],
-      "size": 1784200,
+      "size": 1804980,
       "files": [
         {
           "path": "assets/games/colorear/nuevos/amigo-azul-espacio.jpg",
@@ -123,13 +123,38 @@
         },
         {
           "path": "js/games/colorear/index.js",
-          "sha256": "49aa749d21965c217e49b3c068e74767679ecb2d124d5cca2832dd971661b7de",
-          "size": 29059
+          "sha256": "c25818a83b8f096552bf22bab42cc52447de1ef36904e382fdbd49d5c772c0c4",
+          "size": 36797
+        },
+        {
+          "path": "js/games/colorear/materiales.js",
+          "sha256": "8f4e51a89db10a89d0affb303b98b467fe1e7c3b46f681fd8b14c50b5f820b78",
+          "size": 1645
+        },
+        {
+          "path": "js/games/colorear/mentor.js",
+          "sha256": "4faab2d16fc65db661549e4fc0a61f0188565dd6a2cb7e2d327e1d2097e20b69",
+          "size": 857
+        },
+        {
+          "path": "js/games/colorear/palette.js",
+          "sha256": "da049ba4b5db92361313afe1103deb9667231c18a416ebd4d1f7740e228f34b6",
+          "size": 1504
         },
         {
           "path": "js/games/colorear/pictures.js",
           "sha256": "221568dd6102a0aa95fafe4e7d0a9c52610cd64ba2c11713b778c4f0edd6120f",
           "size": 10064
+        },
+        {
+          "path": "js/games/colorear/render.js",
+          "sha256": "51f4c98620b0f73dd6431b2839038abaf17296cef63a645fdf2a4096eeb6b1e7",
+          "size": 3975
+        },
+        {
+          "path": "js/games/colorear/textures.js",
+          "sha256": "766f5e9b14bf2babd8a46eef86511e611003628969d2a6fbca8c07b5742130e5",
+          "size": 5061
         }
       ]
     },
@@ -173,6 +198,50 @@
           "path": "js/games/formas/index.js",
           "sha256": "2c176a9e3ce158c22430696be147cd2e5cc72cfa37ccc2f0d853ca8a4c1e5d82",
           "size": 7533
+        }
+      ]
+    },
+    {
+      "id": "geometria-composicion",
+      "version": "1.0.0",
+      "bundled": true,
+      "name": "Taller de formas",
+      "description": "Arrastra y gira piezas para construir dibujos con formas geométricas.",
+      "minAge": 3,
+      "maxAge": 5,
+      "skills": [
+        "shapes",
+        "creativity",
+        "fine_motor"
+      ],
+      "size": 7761,
+      "files": [
+        {
+          "path": "js/games/geometria-composicion/index.js",
+          "sha256": "c9e3e1db81f7fee4fb31c7ea8195f96419aa0a5acb406ca0f5081ed087ae8971",
+          "size": 7761
+        }
+      ]
+    },
+    {
+      "id": "laboratorio-color",
+      "version": "1.0.0",
+      "bundled": true,
+      "name": "Laboratorio de color",
+      "description": "Explora mezclas, familias cálidas y frías, y tonos claros y oscuros.",
+      "minAge": 3,
+      "maxAge": 5,
+      "skills": [
+        "colors",
+        "attention",
+        "creativity"
+      ],
+      "size": 4858,
+      "files": [
+        {
+          "path": "js/games/laboratorio-color/index.js",
+          "sha256": "5c17a8de11268185397ec05266c127f4eda5d0f84938275afb819291b0d50a0f",
+          "size": 4858
         }
       ]
     }

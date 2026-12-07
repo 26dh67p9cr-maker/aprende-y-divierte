@@ -21,6 +21,14 @@
 - Se añadió un selector con miniaturas y nombres para abrir cualquier dibujo directamente.
 - Se añadieron plumón, crayola, lápiz, pluma, acuarela y brillo, con anchuras y texturas distintas y sonidos propios.
 - Se añadió vibración táctil opcional cuando el navegador la admite.
+- El estudio ahora guarda el grosor por material y ofrece diez puntas, cinco soportes de papel procedural, borrador, deshacer y rehacer, guías, categorías de color, mezclas y cápsulas de técnicas con acción «Probar ahora».
+
+### Nuevos juegos creativos
+
+- Se añadieron Taller de formas y Laboratorio de color al menú y al paquete sin conexión.
+- Taller de formas propone composiciones arrastrables y giratorias que se pueden enviar como guía al lienzo.
+- Laboratorio de color alterna gradación, temperatura de color y mezclas mediante actividades breves sin castigo.
+- Los trazos de Colorear sintetizan audio Foley según el material y la velocidad, manteniendo separados los buses de música y efectos; la vibración sigue siendo opcional.
 
 ### Plan de aprendizaje
 

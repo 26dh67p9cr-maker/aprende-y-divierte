@@ -9,7 +9,7 @@
 //
 // BUILD y PRECACHE los escribe `node tools/build.mjs`. No se editan a mano.
 
-const BUILD = 'c25b8deae19f';
+const BUILD = '2c675e830708';
 const SHELL_CACHE = `ayd-shell-${BUILD}`;
 const PRECACHE = [
 /*PRECACHE-START*/
@@ -62,9 +62,16 @@ const PRECACHE = [
   './js/core/version.js',
   './js/games/burbujas/index.js',
   './js/games/colorear/index.js',
+  './js/games/colorear/materiales.js',
+  './js/games/colorear/mentor.js',
+  './js/games/colorear/palette.js',
   './js/games/colorear/pictures.js',
+  './js/games/colorear/render.js',
+  './js/games/colorear/textures.js',
   './js/games/cuenta/index.js',
   './js/games/formas/index.js',
+  './js/games/geometria-composicion/index.js',
+  './js/games/laboratorio-color/index.js',
   './js/i18n/es-MX.js',
   './js/parent/analytics.js',
   './js/parent/charts.js',
